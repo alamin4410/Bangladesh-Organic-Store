@@ -1,0 +1,9 @@
+{
+  "leads": [],
+  "analytics": {
+    "totalLeadsCaptured": 0,
+    "totalMessagesHandled": 0,
+    "totalPostsPublished": 1,
+    "systemStatus": "ACTIVE"
+  }
+}

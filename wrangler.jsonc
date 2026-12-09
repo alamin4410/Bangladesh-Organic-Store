@@ -1,0 +1,15 @@
+{
+  "name": "bangladesh",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-19",
+  "assets": {
+    "directory": "./Frontend",
+    "binding": "ASSETS"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "STORE_KV",
+      "id": "27fe789af84b43bc92471bf5e7245377"
+    }
+  ]
+}

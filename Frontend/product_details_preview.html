@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details - Bangladesh Organic Store</title>
+  <style>
+    :root {
+      --forest-green: #1B4D3E;
+      --forest-dark: #13392E;
+      --golden-amber: #D97706;
+      --amber-hover: #B45309;
+      --canvas: #FFFFFF;
+      --surface: #F8FAF8;
+      --text-main: #0F291E;
+      --text-muted: #475569;
+      --border: #E2E8F0;
+      --success: #10B981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, -apple-system, BlinkMacSystemFont, 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      background: var(--canvas);
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    /* টপ বার */
+    .top-bar {
+      background: var(--forest-dark);
+      color: #D1FAE5;
+      font-size: 13px;
+      padding: 8px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* হেডার */
+    header {
+      background: var(--forest-green);
+      color: white;
+      padding: 16px 35px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .logo { color: white; font-size: 22px; font-weight: 800; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+    .logo span { color: #FBBF24; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 14px;
+      border-radius: 20px;
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .cart-badge {
+      background: var(--golden-amber);
+      color: white;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-weight: 800;
+    }
+
+    /* ব্রেডক্রাম্ব */
+    .breadcrumb {
+      max-width: 1200px;
+      margin: 18px auto 0;
+      padding: 0 20px;
+      font-size: 14px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-back-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ECFDF5;
+      color: var(--forest-green);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      border: 1px solid #A7F3D0;
+      cursor: pointer;
+      text-decoration: none;
+      margin-right: 10px;
+    }
+
+    /* মূল প্রোডাক্ট কন্টেইনার */
+    .product-container {
+      max-width: 1200px;
+      margin: 25px auto 40px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 50px;
+    }
+
+    /* ইমেজ গ্যালারি */
+    .gallery-container {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .main-image-box {
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      height: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .main-image-box img {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .thumb-row { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 6px; }
+    .thumb {
+      width: 80px;
+      height: 80px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #F8FAFC;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .thumb.active { border-color: var(--forest-green); }
+    .thumb img { max-width: 85%; max-height: 85%; object-fit: contain; }
+
+    /* প্রোডাক্ট ইনফো */
+    .product-info { display: flex; flex-direction: column; }
+    .brand-badge {
+      font-size: 13px;
+      color: var(--forest-green);
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .product-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+    .rating-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+    .stars { color: #F59E0B; }
+
+    .price-box {
+      background: var(--surface);
+      border: 1px solid #E6F0EB;
+      padding: 18px 24px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .current-price {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--forest-green);
+    }
+    .original-price {
+      text-decoration: line-through;
+      color: var(--text-muted);
+      margin-left: 10px;
+      font-size: 18px;
+    }
+
+    /* ভ্যারিয়েন্ট সেকশন */
+    .variant-section { margin-bottom: 25px; }
+    .variant-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .variant-label { font-weight: 700; color: var(--text-main); font-size: 15px; }
+    .size-guide-btn {
+      color: var(--forest-green);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .size-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+    .size-pill {
+      padding: 10px 22px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .size-pill.active {
+      border-color: var(--forest-green);
+      background: #ECFDF5;
+      color: var(--forest-green);
+    }
+
+    /* অ্যাকশন বাটন */
+    .btn-group { display: flex; gap: 15px; margin-top: 15px; }
+    .buy-now-btn {
+      flex: 2;
+      background: var(--golden-amber);
+      color: white;
+      border: none;
+      padding: 16px;
+      border-radius: 8px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .buy-now-btn:hover { background: var(--amber-hover); }
+
+    .cart-btn-outline {
+      flex: 1;
+      background: white;
+      color: var(--forest-green);
+      border: 2px solid var(--forest-green);
+      padding: 16px;
+      border-radius: 8px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .cart-btn-outline:hover { background: #ECFDF5; }
+
+    /* সাইজ চার্ট মডাল */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(3px);
+    }
+    .modal-box {
+      background: white;
+      width: 90%;
+      max-width: 600px;
+      border-radius: 12px;
+      padding: 30px;
+      position: relative;
+    }
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 26px;
+      cursor: pointer;
+      color: #64748B;
+    }
+    .size-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    .size-table th, .size-table td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: center;
+      font-size: 14px;
+    }
+    .size-table th { background: #ECFDF5; color: var(--forest-green); }
+
+    /* কার্ট ড্রয়ার */
+    .cart-drawer-backdrop {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 150;
+    }
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: -450px;
+      width: 440px;
+      max-width: 95%;
+      height: 100%;
+      background: white;
+      z-index: 160;
+      box-shadow: -10px 0 30px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      transition: right 0.3s ease-in-out;
+    }
+    .cart-drawer.open { right: 0; }
+    .drawer-header {
+      background: var(--forest-green);
+      color: white;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 20px; }
+    .drawer-footer { border-top: 1px solid var(--border); padding: 20px; background: white; }
+
+    /* রিভিউ ও ডেসক্রিপশন */
+    .review-section {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 30px 20px;
+      border-top: 2px solid var(--border);
+    }
+    .review-card {
+      background: var(--surface);
+      padding: 18px 20px;
+      border-radius: 10px;
+      margin-top: 15px;
+      border: 1px solid var(--border);
+    }
+
+    /* ============================================================ */
+    /* রেসপনসিভ মিডিয়া কোয়েরি (1st Priority: Mobile, Tab, Laptop, Desktop) */
+    /* ============================================================ */
+
+    /* [Tier ৪]: Desktop (> 1366px) */
+    @media (min-width: 1367px) {
+      .product-container { max-width: 1200px; gap: 50px; }
+      .main-image-box { height: 440px; }
+    }
+
+    /* [Tier ৩]: Laptop (1025px - 1366px) */
+    @media (min-width: 1025px) and (max-width: 1366px) {
+      .product-container { max-width: 1100px; gap: 36px; padding: 0 20px; }
+      .main-image-box { height: 390px; }
+    }
+
+    /* [Tier ২]: Tablet (641px - 1024px) */
+    @media (min-width: 641px) and (max-width: 1024px) {
+      .product-container { grid-template-columns: 1fr 1fr; gap: 24px; padding: 0 16px; margin: 20px auto; }
+      .main-image-box { height: 330px; }
+      .product-title { font-size: 24px; }
+    }
+
+    /* [Tier ১]: Mobile (স্মার্টফোন <= 640px) — ১ নম্বর অগ্রাধিকার */
+    @media (max-width: 640px) {
+      .top-bar { display: none; }
+      header {
+        padding: 10px 14px;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: space-between;
+      }
+      .logo { font-size: 17px; }
+      .nav-actions { gap: 6px; }
+      .nav-btn { font-size: 12px; padding: 6px 10px; }
+      .breadcrumb { padding: 8px 14px; font-size: 11.5px; }
+
+      .product-container {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        padding: 0 12px;
+        margin: 12px auto 25px;
+      }
+      .main-image-box {
+        height: 290px;
+        border-radius: 10px;
+        background: #FFFFFF;
+      }
+      .main-image-box img {
+        max-width: 95%;
+        max-height: 95%;
+        object-fit: contain;
+      }
+      .thumb-row { gap: 8px; }
+      .thumb { width: 62px; height: 62px; border-radius: 6px; }
+
+      .brand-badge { font-size: 11.5px; margin-bottom: 4px; }
+      .product-title { font-size: 20px; margin-bottom: 8px; line-height: 1.35; }
+      .rating-row { margin-bottom: 12px; font-size: 13px; }
+      .price-box {
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        border-radius: 10px;
+      }
+      .current-price { font-size: 22px; }
+      .original-price { font-size: 15px; }
+
+      .size-pills { gap: 8px; }
+      .size-pill { padding: 8px 14px; font-size: 13px; }
+
+      .btn-group {
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .buy-now-btn, .add-cart-btn {
+        width: 100%;
+        padding: 13px;
+        font-size: 15px;
+        border-radius: 8px;
+      }
+
+      .trust-badges {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 18px;
+      }
+      .trust-item { padding: 10px 8px; font-size: 11.5px; }
+      .review-section { padding: 20px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div>🌿 ১০০% খাঁটি পণ্য ও গুণগত নিশ্চয়তা | ক্যাশ অন ডেলিভারি সুবিধা সারা দেশে</div>
+    <div>💳 অনলাইন পেমেন্টে ৩% নগদ ছাড় | হেল্পলাইন: +৮৮০ ১৬১৩-২৯৫৮৫৯</div>
+  </div>
+
+  <header>
+    <a href="index.html" class="logo">🌿 Bangladesh <span>Organic Store</span></a>
+    <div class="nav-actions">
+      <a href="index.html" class="nav-btn">🏠 হোমপেজ</a>
+      <div class="nav-btn" onclick="openCartDrawer()" style="background: rgba(217, 119, 6, 0.4); border-color: var(--golden-amber);">
+        🛒 কার্ট <span class="cart-badge" id="cartBadgeCount">০</span>
+      </div>
+      <a href="customer_dashboard_preview.html" class="nav-btn">👤 প্রোফাইল</a>
+    </div>
+  </header>
+
+  <div class="breadcrumb">
+    <a href="index.html" class="btn-back-home">← হোমপেজে ফিরে যান</a>
+    <span>হোম</span> / <span id="breadcrumbCategory">ফ্যাশন</span> / <strong id="breadcrumbTitle">প্রিমিয়াম কটন সেমি-লং পাঞ্জাবি (রয়েল ব্লু)</strong>
+  </div>
+
+  <div class="product-container">
+    <!-- ইমেজ গ্যালারি -->
+    <div class="gallery-container">
+      <div class="main-image-box">
+        <img id="mainImg" src="images/panjabi_royal_blue.jpg" alt="প্রিমিয়াম কটন সেমি-লং পাঞ্জাবি (রয়েল ব্লু)">
+      </div>
+      <div class="thumb-row" id="thumbRow">
+        <div class="thumb active" onclick="changeImage(this, 'images/panjabi_royal_blue.jpg')">
+          <img src="images/panjabi_royal_blue.jpg" alt="পাঞ্জাবি প্রিভিউ ১">
+        </div>
+        <div class="thumb" onclick="changeImage(this, 'images/panjabi_royal_blue.jpg')">
+          <img src="images/panjabi_royal_blue.jpg" alt="পাঞ্জাবি প্রিভিউ ২">
+        </div>
+      </div>
+    </div>
+
+    <!-- প্রোডাক্ট ইনফরমেশন -->
+    <div class="product-info">
+      <div class="brand-badge" id="categoryBadge">🌿 আপনার নিজস্ব সিগনেচার কালেকশন</div>
+      <h1 class="product-title" id="productTitle">প্রিমিয়াম কটন সেমি-লং পাঞ্জাবি (রয়েল ব্লু)</h1>
+      
+      <div class="rating-row">
+        <span class="stars" id="ratingStars">★★★★☆</span>
+        <span id="ratingCount">(৮৪ জন ক্রেতার রিভিউ)</span>
+        <span style="color: var(--success); font-weight: 700; margin-left: 15px;" id="stockBadge">✓ স্টকে আছে (১২টি অবশিষ্ট)</span>
+      </div>
+
+      <div class="price-box">
+        <div>
+          <span class="current-price" id="currentPrice">৳১,৫০০</span>
+          <span class="original-price" id="originalPrice">৳১,৮৫০</span>
+        </div>
+        <div style="background: #FEF3C7; color: #92400E; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 6px;">
+          অনলাইনে ৩% নগদ ছাড়
+        </div>
+      </div>
+
+      <!-- সাইজ বা ভ্যারিয়েন্ট সিলেকশন -->
+      <div class="variant-section" id="variantSection">
+        <div class="variant-header">
+          <span class="variant-label" id="variantLabel">সাইজ নির্বাচন করুন:</span>
+          <span class="size-guide-btn" id="sizeGuideTrigger" onclick="openSizeGuide()">📏 সাইজ চার্ট দেখুন</span>
+        </div>
+        <div class="size-pills" id="variantPills">
+          <div class="size-pill active" onclick="selectVariant(this, 'M (৪০)')">M (৪০)</div>
+          <div class="size-pill" onclick="selectVariant(this, 'L (৪২)')">L (৪২)</div>
+          <div class="size-pill" onclick="selectVariant(this, 'XL (৪৪)')">XL (৪৪)</div>
+          <div class="size-pill" onclick="selectVariant(this, 'XXL (৪৬)')">XXL (৪৬)</div>
+        </div>
+      </div>
+
+      <!-- পরিমাণ -->
+      <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 25px;">
+        <label style="font-weight: 700;">পরিমাণ:</label>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <button style="width: 28px; height: 28px; font-weight: bold; cursor: pointer;" onclick="changeQty(-1)">-</button>
+          <input type="text" id="qtyInput" value="1" readonly style="width: 45px; text-align: center; font-weight: bold; padding: 4px;">
+          <button style="width: 28px; height: 28px; font-weight: bold; cursor: pointer;" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+
+      <!-- বাটন গ্রুপ (অর্ডার করুন ও কার্টে যোগ করুন) -->
+      <div class="btn-group">
+        <button class="buy-now-btn" onclick="executeBuyNow()">⚡ এখনই অর্ডার করুন (Buy Now)</button>
+        <button class="cart-btn-outline" onclick="executeAddToCart()">🛒 কার্টে যোগ করুন</button>
+      </div>
+
+      <div style="margin-top: 25px; border-top: 1px solid var(--border); padding-top: 18px; font-size: 13px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div>✓ ক্যাশ অন ডেলিভারি সুবিধা</div>
+        <div>✓ ৭ দিনের সহজ রিপ্লেসমেন্ট</div>
+        <div>✓ ঢাকার ভেতর ২৪ ঘণ্টায় ডেলিভারি</div>
+        <div>✓ ১০০% মান সম্মত পণ্য</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- রিভিউ ও ডেসক্রিপশন -->
+  <section class="review-section">
+    <h3 style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-bottom: 12px;">পণ্যের বিবরণ ও বৈশিষ্ট্য</h3>
+    <p id="productDescription" style="font-size: 15px; line-height: 1.8; color: #475569; margin-bottom: 30px;">
+      ১০০% ফাইন সুতি কাপড়ে তৈরি প্রিমিয়াম ডিজাইনার পাঞ্জাবি। গরম ও বিভিন্ন উৎসব-অনুষ্ঠানে পরার জন্য অত্যন্ত আরামদায়ক ও রুচিশীল। বুকে এবং কলারের নিখুঁত কাজ পাঞ্জাবিটিকে দেয় আভিজাত্যপূর্ণ লুক।
+    </p>
+
+    <h3 style="font-size: 20px; font-weight: 800; color: var(--text-main); margin-bottom: 15px;">গ্রাহকদের রিভিউ ও মতামত</h3>
+    <div id="reviewsContainer">
+      <div class="review-card">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+          <strong>রাকিবুল ইসলাম</strong>
+          <span style="color: #F59E0B;">★★★★★</span>
+        </div>
+        <p style="font-size: 14px; color: #475569;">"সাইজ চার্ট অনুযায়ী সাইজ একদম পারফেক্ট হয়েছে! কাপড়ের মানও খুব প্রিমিয়াম।"</p>
+      </div>
+      <div class="review-card">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+          <strong>মাহমুদুল হক</strong>
+          <span style="color: #F59E0B;">★★★★☆</span>
+        </div>
+        <p style="font-size: 14px; color: #475569;">"খুব দ্রুত ডেলিভারি পেয়েছি। প্যাকেজিংও সুন্দর ছিল।"</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- সাইজ চার্ট মডাল -->
+  <div class="modal-overlay" id="sizeModal">
+    <div class="modal-box">
+      <span class="close-btn" onclick="closeSizeGuide()">&times;</span>
+      <h3 style="color: var(--forest-green); font-size: 20px; font-weight: 800; margin-bottom: 10px;">📏 পাঞ্জাবির সাইজ চার্ট (ইঞ্চি)</h3>
+      <table class="size-table">
+        <thead>
+          <tr>
+            <th>সাইজ</th>
+            <th>বুকের মাপ</th>
+            <th>দৈর্ঘ্য</th>
+            <th>হাতা</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>M (৪০)</td><td>৪০"</td><td>৪০"</td><td>২৪"</td></tr>
+          <tr><td>L (৪২)</td><td>৪২"</td><td>৪২"</td><td>২৫"</td></tr>
+          <tr><td>XL (৪৪)</td><td>৪৪"</td><td>৪৪"</td><td>২৫.৫"</td></tr>
+          <tr><td>XXL (৪৬)</td><td>৪৬"</td><td>৪৬"</td><td>২৬"</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top: 20px; text-align: right;">
+        <button class="buy-now-btn" style="padding: 8px 20px; font-size: 14px;" onclick="closeSizeGuide()">বুঝেছি</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- কার্ট ড্রয়ার -->
+  <div class="cart-drawer-backdrop" id="drawerBackdrop" onclick="closeCartDrawer()"></div>
+  <div class="cart-drawer" id="cartDrawer">
+    <div class="drawer-header">
+      <h3 style="font-size: 17px; font-weight: 800;">🛒 আপনার শপিং কার্ট</h3>
+      <button style="background:none; border:none; color:white; font-size:22px; cursor:pointer;" onclick="closeCartDrawer()">&times;</button>
+    </div>
+    <div class="drawer-body" id="drawerBody">
+      <!-- কার্ট আইটেম -->
+    </div>
+    <div class="drawer-footer">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 16px; font-weight: 800; color: var(--forest-green);">
+        <span>সর্বমোট বিল:</span>
+        <span id="drawerTotalText">৳০</span>
+      </div>
+      <button class="buy-now-btn" style="width: 100%;" onclick="proceedToCheckoutRedirect()">অর্ডার নিশ্চিত করতে চেকআউটে যান →</button>
+    </div>
+  </div>
+
+  <script>
+    const allProducts = {
+      'panjabi': {
+        title: 'প্রিমিয়াম কটন সেমি-লং পাঞ্জাবি (রয়েল ব্লু)',
+        category: 'ফ্যাশন',
+        price: 1500,
+        originalPrice: 1850,
+        images: ['images/panjabi_royal_blue.jpg', 'images/panjabi_royal_blue.jpg'],
+        variants: ['M (৪০)', 'L (৪২)', 'XL (৪৪)', 'XXL (৪৬)'],
+        hasSize: true,
+        stock: 12,
+        desc: '১০০% ফাইন সুতি কাপড়ে তৈরি প্রিমিয়াম ডিজাইনার পাঞ্জাবি। বুকে ও কলারে সূক্ষ্ম এমব্রয়ডারি ডিজাইন।'
+      },
+      'raw-hill-honey': {
+        title: 'পার্বত্য প্রাকৃতিক পাহাড়ি চাকের র-হানি (৫০০ গ্রাম)',
+        category: 'অর্গানিক ফুড',
+        price: 850,
+        originalPrice: 1000,
+        images: ['images/hill_honey.jpg', 'images/hill_honey.jpg'],
+        variants: ['২৫০ গ্রাম', '৫০০ গ্রাম', '১ কেজি'],
+        hasSize: false,
+        stock: 14,
+        desc: 'বান্দরবানের পাহাড়ি অরণ্যের প্রাকৃতিক মৌচাক থেকে সংগৃহীত ১০০% খাঁটি, অপরিশোধিত ও পুষ্টিকর পাহাড়ি চাকের র-হানি।'
+      },
+      'honey': {
+        title: 'খাঁটি সুন্দরবনের প্রাকৃতিক মধু (১ কেজি)',
+        category: 'অর্গানিক ফুড',
+        price: 1200,
+        originalPrice: 1400,
+        images: ['https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=600&q=80', 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=600&q=80'],
+        variants: ['৫০০ গ্রাম', '১ কেজি', '২ কেজি'],
+        hasSize: false,
+        stock: 18,
+        desc: 'সুন্দরবনের গভীর অরণ্য থেকে সংগৃহীত শতভাগ খাঁটি ও অপরিশোধিত প্রাকৃতিক মধু।'
+      },
+      'mustard-oil': {
+        title: 'ঘানিভাঙা খাঁটি সরিষার তেল (১ লিটার)',
+        category: 'অর্গানিক ফুড',
+        price: 320,
+        originalPrice: 380,
+        images: ['https://images.unsplash.com/photo-1628088062854-d1870b4553da?w=600&q=80'],
+        variants: ['১ লিটার', '২ লিটার', '৫ লিটার'],
+        hasSize: false,
+        stock: 25,
+        desc: 'কাঠের ঘানিতে ভাঙা দেশি মাঘী সরিষার তীব্র ঝাঁজালো ও পুষ্টিকর সরিষার তেল।'
+      },
+      'check-lungi': {
+        title: 'সিরাজগঞ্জের বেলকুচি ব্ল্যাক অ্যান্ড ব্লু চেক লুঙ্গি',
+        category: 'ফ্যাশন',
+        price: 720,
+        originalPrice: 900,
+        images: ['images/lungi_check.jpg', 'images/lungi_check.jpg'],
+        variants: ['স্ট্যান্ডার্ড সাইজ (৫ হাত)'],
+        hasSize: false,
+        stock: 15,
+        desc: 'সিরাজগঞ্জের বেলকুচির তাঁতিদের নিজস্ব কাঠের তাঁতে বোনা ১০০% প্রিমিয়াম সুতি লুঙ্গি। কালার গ্যারান্টি ও আরামদায়ক।'
+      },
+      'lungi': {
+        title: 'সিরাজগঞ্জের বেলকুচি ব্ল্যাক অ্যান্ড ব্লু চেক লুঙ্গি',
+        category: 'ফ্যাশন',
+        price: 720,
+        originalPrice: 900,
+        images: ['images/lungi_bangladesh.jpg', 'images/lungi_check.jpg'],
+        variants: ['স্ট্যান্ডার্ড সাইজ (৫ হাত)'],
+        hasSize: false,
+        stock: 15,
+        desc: 'সিরাজগঞ্জের ঐতিহ্যবাহী তাঁতের খাঁটি সুতি চেক লুঙ্গি। আরামদায়ক, পাকা রঙ ও টেকসই।'
+      }
+    };
+
+    const API_BASE = (() => {
+      const h = window.location.hostname;
+      const p = window.location.port;
+      if (window.location.protocol === 'file:') return 'http://localhost:5000';
+      if ((h === 'localhost' || h === '127.0.0.1') && p !== '5000') return `http://${h}:5000`;
+      return '';
+    })();
+    const CART_STORAGE_KEY = 'organic_store_cart';
+
+    let currentProd = allProducts['panjabi'];
+    currentProd.id = 'blue-panjabi';
+    let selectedSize = 'M (৪০)';
+    let cart = [];
+
+    try {
+      const savedCart = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
+      if (Array.isArray(savedCart)) cart = savedCart;
+    } catch {}
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('cartBadgeCount').innerText = cart.reduce((s, it) => s + (it.qty || 1), 0);
+      const p = new URLSearchParams(window.location.search).get('product') || 'blue-panjabi';
+      try {
+        const res = await fetch(API_BASE + '/api/products/' + encodeURIComponent(p));
+        const ct = res.headers.get('content-type') || '';
+        if (res.ok && ct.includes('application/json')) {
+          const data = await res.json();
+          if (data.success && data.product) {
+            const prod = data.product;
+            loadProduct({
+              id: prod.id,
+              title: prod.title,
+              category: prod.category,
+              price: prod.price,
+              originalPrice: prod.originalPrice || prod.price,
+              images: prod.images || [prod.img],
+              variants: prod.variants || ['Standard'],
+              hasSize: Boolean(prod.hasSizeGuide),
+              stock: prod.stock || 0,
+              desc: prod.description || ''
+            });
+            return;
+          }
+        }
+      } catch {}
+
+      if (p && allProducts[p]) {
+        const fallback = { ...allProducts[p], id: p === 'panjabi' ? 'blue-panjabi' : p };
+        loadProduct(fallback);
+      }
+    });
+
+    let currentVariantPrice = 0;
+
+    function extractPriceFromVariant(variantStr, defaultPrice) {
+      if (!variantStr) return defaultPrice;
+      const match = variantStr.match(/৳\s*([০-৯0-9,]+)/);
+      if (!match) return defaultPrice;
+      const bn = {'০':'0', '১':'1', '২':'2', '৩':'3', '৪':'4', '৫':'5', '৬':'6', '৭':'7', '৮':'8', '৯':'9'};
+      let numStr = match[1].replace(/,/g, '');
+      numStr = numStr.replace(/[০-৯]/g, d => bn[d] || d);
+      const parsed = parseInt(numStr, 10);
+      return isNaN(parsed) ? defaultPrice : parsed;
+    }
+
+    function updatePriceDisplay() {
+      const q = document.getElementById('qtyInput');
+      const qty = parseInt(q ? q.value : 1, 10) || 1;
+      const unit = currentVariantPrice || (currentProd ? currentProd.price : 0);
+      const total = unit * qty;
+      const priceEl = document.getElementById('currentPrice');
+      if (priceEl) {
+        if (qty > 1) {
+          priceEl.innerHTML = `৳${total.toLocaleString('bn-BD')} <span style="font-size:14px; font-weight:normal; color:#64748B;">(৳${unit.toLocaleString('bn-BD')} × ${qty})</span>`;
+        } else {
+          priceEl.innerText = `৳${total.toLocaleString('bn-BD')}`;
+        }
+      }
+    }
+
+    function loadProduct(p) {
+      currentProd = p;
+      document.getElementById('breadcrumbCategory').innerText = p.category;
+      document.getElementById('breadcrumbTitle').innerText = p.title;
+      document.getElementById('productTitle').innerText = p.title;
+      document.getElementById('originalPrice').innerText = `৳${p.originalPrice.toLocaleString('bn-BD')}`;
+      document.getElementById('productDescription').innerText = p.desc;
+      document.getElementById('mainImg').src = p.images[0];
+      document.getElementById('sizeGuideTrigger').style.display = p.hasSize ? 'inline' : 'none';
+      
+      const q = document.getElementById('qtyInput');
+      if (q) q.value = 1;
+
+      const pills = document.getElementById('variantPills');
+      pills.innerHTML = '';
+      selectedSize = p.variants[0];
+      currentVariantPrice = extractPriceFromVariant(selectedSize, p.price);
+      updatePriceDisplay();
+
+      p.variants.forEach((v, idx) => {
+        const d = document.createElement('div');
+        d.className = `size-pill ${idx === 0 ? 'active' : ''}`;
+        d.innerText = v;
+        d.onclick = () => selectVariant(d, v);
+        pills.appendChild(d);
+      });
+    }
+
+    function changeImage(el, src) {
+      document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('mainImg').src = src;
+    }
+
+    function selectVariant(el, val) {
+      document.querySelectorAll('.size-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      selectedSize = val;
+      currentVariantPrice = extractPriceFromVariant(val, currentProd.price);
+      updatePriceDisplay();
+    }
+
+    function changeQty(d) {
+      const q = document.getElementById('qtyInput');
+      let val = parseInt(q.value, 10) + d;
+      if (val < 1) val = 1;
+      q.value = val;
+      updatePriceDisplay();
+    }
+
+    function executeAddToCart() {
+      const qty = parseInt(document.getElementById('qtyInput').value, 10) || 1;
+      const priceToUse = extractPriceFromVariant(selectedSize, currentProd.price);
+      const prodId = currentProd.id || 'blue-panjabi';
+      const existing = cart.find(it => it.id === prodId && it.variant === selectedSize);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        cart.push({
+          id: prodId,
+          title: currentProd.title,
+          variant: selectedSize,
+          price: priceToUse,
+          image: (currentProd.images && currentProd.images[0]) || 'images/honey.jpg',
+          qty: qty
+        });
+      }
+      try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+      } catch {}
+      document.getElementById('cartBadgeCount').innerText = cart.reduce((s, it) => s + (it.qty || 1), 0);
+      openCartDrawer();
+    }
+
+    function executeBuyNow() {
+      executeAddToCart();
+      proceedToCheckoutRedirect();
+    }
+
+    function openCartDrawer() {
+      const body = document.getElementById('drawerBody');
+      body.innerHTML = '';
+      let total = 0;
+      cart.forEach(item => {
+        total += item.price * item.qty;
+        body.innerHTML += `
+          <div style="border-bottom: 1px solid var(--border); padding: 12px 0;">
+            <div style="font-weight: bold; font-size: 14px;">${item.title}</div>
+            <div style="font-size: 12px; color: var(--text-muted);">অপশন: ${item.variant} x ${item.qty}</div>
+            <div style="font-weight: bold; color: var(--forest-green); font-size: 15px; margin-top: 4px;">
+              ৳${(item.price * item.qty).toLocaleString('bn-BD')}
+            </div>
+          </div>
+        `;
+      });
+      document.getElementById('drawerTotalText').innerText = `৳${total.toLocaleString('bn-BD')}`;
+      document.getElementById('drawerBackdrop').style.display = 'block';
+      document.getElementById('cartDrawer').classList.add('open');
+    }
+
+    function closeCartDrawer() {
+      document.getElementById('drawerBackdrop').style.display = 'none';
+      document.getElementById('cartDrawer').classList.remove('open');
+    }
+
+    function proceedToCheckoutRedirect() {
+      window.location.href = 'index.html?action=checkout';
+    }
+
+    function openSizeGuide() { document.getElementById('sizeModal').style.display = 'flex'; }
+    function closeSizeGuide() { document.getElementById('sizeModal').style.display = 'none'; }
+  </script>
+</body>
+</html>

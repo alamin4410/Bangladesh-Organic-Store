@@ -1,0 +1,39 @@
+{
+  "name": "alamin-ai-automation-suite",
+  "version": "2.0.0",
+  "description": "Full-Stack Web Development & Autonomous AI Operations Engine for Alamin AI Automation",
+  "main": "agency_automation_hub.js",
+  "scripts": {
+    "start": "node ../server.js",
+    "hub": "node agency_automation_hub.js",
+    "orchestrator": "node alamin_ai_master_orchestrator.js",
+    "facebook:publish": "node scripts/publish_test_post.js",
+    "facebook:auto": "node services/facebook_content_scheduler.js",
+    "whatsapp:verify": "node -e \"require('./services/whatsapp_service').verifyConnection().then(console.log)\"",
+    "agent:dry": "node agents/personal_ai_researcher.js --dry-run",
+    "agent:test-5m": "node agents/personal_ai_researcher.js --interval-5m",
+    "uptime:check": "node services/error_monitoring_service.js --dry-run",
+    "backup:run": "node services/backup_automation_service.js",
+    "crm:status": "node -e \"console.log(require('./agency_automation_hub').getAgencyStatus())\"",
+    "test": "node run_all_tests.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "morgan": "^1.12.1"
+  },
+  "keywords": [
+    "ai-automation",
+    "whatsapp-cloud-api",
+    "facebook-marketing-api",
+    "ecommerce-automation",
+    "antigravity-agents"
+  ],
+  "author": "Md Al Amin (Alamin AI Automation)",
+  "license": "ISC"
+}

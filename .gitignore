@@ -1,0 +1,19 @@
+# Secrets & Environment
+.env
+.env.*
+*.pem
+*.key
+
+# Cloudflare Wrangler local state
+.wrangler/
+
+# Dependencies & Logs
+node_modules/
+npm-debug.log*
+*.log
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

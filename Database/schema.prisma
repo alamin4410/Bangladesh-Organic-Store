@@ -1,0 +1,228 @@
+// Prisma Schema for Personal / Single-Brand E-Commerce Website
+// Database: PostgreSQL (Supabase / Neon Compatible)
+// মডেল: একক ব্র্যান্ডের ই-কমার্স স্টোর (মালিক নিজে পণ্য বিক্রি করবেন, কোনো বহিরাগত ভেন্ডর নেই)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------
+// ১. ইউজার রোল (কাস্টমার ও অ্যাডমিন)
+// ---------------------------------------------
+enum UserRole {
+  CUSTOMER  // সাধারণ ক্রেতা
+  ADMIN     // সাইটের মালিক ও অ্যাডমিন
+}
+
+model User {
+  id            String     @id @default(uuid())
+  name          String
+  email         String?    @unique
+  phone         String     @unique
+  role          UserRole   @default(CUSTOMER)
+  avatarUrl     String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  orders        Order[]
+  reviews       Review[]
+  addresses     Address[]
+
+  @@index([phone])
+  @@index([role])
+}
+
+model Address {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName    String
+  phone       String
+  division    String   // বিভাগ
+  district    String   // জেলা
+  thana       String   // থানা / উপজেলা
+  street      String   // বিস্তারিত ঠিকানা
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+// ---------------------------------------------
+// ২. ক্যাটাগরি ও ব্র্যান্ড
+// ---------------------------------------------
+model Category {
+  id          String     @id @default(uuid())
+  name        String
+  slug        String     @unique
+  imageUrl    String?
+  parentId    String?
+  parent      Category?  @relation("SubCategories", fields: [parentId], references: [id])
+  children    Category[] @relation("SubCategories")
+  products    Product[]
+
+  @@index([slug])
+}
+
+// ---------------------------------------------
+// ৩. প্রোডাক্ট, ভ্যারিয়েন্ট ও এসইও (মালিকের নিজস্ব ইনভেন্টরি)
+// ---------------------------------------------
+model Product {
+  id             String           @id @default(uuid())
+  categoryId     String
+  category       Category         @relation(fields: [categoryId], references: [id])
+  
+  title          String
+  slug           String           @unique
+  description    String
+  shortDesc      String?
+  basePrice      Float
+  discountPrice  Float?
+  stock          Int              @default(0)
+  sku            String           @unique
+  
+  // এসইও ও মেটাডাটা
+  seoTitle       String?
+  seoDescription String?
+  searchKeywords String[]         @default([])
+
+  isActive       Boolean          @default(true)
+  isFeatured     Boolean          @default(false)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  images         ProductImage[]
+  variants       ProductVariant[]
+  reviews        Review[]
+  orderItems     OrderItem[]
+
+  @@index([slug])
+  @@index([categoryId])
+}
+
+model ProductImage {
+  id        String   @id @default(uuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  isPrimary Boolean  @default(false)
+  sortOrder Int      @default(0)
+}
+
+model ProductVariant {
+  id            String      @id @default(uuid())
+  productId     String
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size          String?     // সাইজ (M, L, XL)
+  color         String?     // কালার
+  sku           String      @unique
+  price         Float
+  discountPrice Float?
+  stock         Int         @default(0)
+
+  orderItems    OrderItem[]
+
+  @@index([sku])
+}
+
+// ---------------------------------------------
+// ৪. অর্ডার ও চেকআউট ম্যানেজমেন্ট
+// ---------------------------------------------
+enum PaymentMethod {
+  COD               // ক্যাশ অন ডেলিভারি
+  BKASH             // বিকাশ ডিরেক্ট
+  NAGAD             // নগদ
+  SSLCOMMERZ        // কার্ড ও ইন্টারনেট ব্যাংকিং
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+model Order {
+  id              String        @id @default(uuid())
+  orderNumber     String        @unique // যেমন: ORD-2026-1001
+  customerId      String
+  customer        User          @relation(fields: [customerId], references: [id])
+  
+  subTotal        Float
+  shippingCost    Float
+  discountAmount  Float         @default(0.0) // কুপন বা ৩% অনলাইন ছাড়
+  codHandlingFee  Float         @default(0.0) // COD-র ১০ টাকা ফি
+  totalAmount     Float
+  
+  paymentMethod   PaymentMethod
+  paymentStatus   PaymentStatus @default(PENDING)
+  paymentId       String?
+  status          OrderStatus   @default(PENDING)
+  
+  // কুরিয়ার ট্র্যাকিং (Steadfast / Pathao)
+  courierProvider String?
+  consignmentId   String?
+  trackingUrl     String?
+  
+  shippingAddress Json          // ডেলিভারি ঠিকানা
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  items           OrderItem[]
+
+  @@index([orderNumber])
+  @@index([customerId])
+  @@index([status])
+}
+
+model OrderItem {
+  id          String          @id @default(uuid())
+  orderId     String
+  order       Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product         @relation(fields: [productId], references: [id])
+  variantId   String?
+  variant     ProductVariant? @relation(fields: [variantId], references: [id])
+  
+  quantity    Int
+  unitPrice   Float
+  totalPrice  Float
+}
+
+// ---------------------------------------------
+// ৫. কাস্টমার রিভিউ ও ডিসকাউন্ট কুপন
+// ---------------------------------------------
+model Review {
+  id        String   @id @default(uuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  rating    Int      // ১ থেকে ৫ স্টার
+  comment   String?
+  images    String[] @default([])
+  createdAt DateTime @default(now())
+}
+
+model Coupon {
+  id             String    @id @default(uuid())
+  code           String    @unique
+  discountType   String    // FLAT, PERCENTAGE, FREE_SHIPPING
+  discountValue  Float
+  minOrderAmount Float     @default(0.0)
+  maxDiscount    Float?
+  expiresAt      DateTime
+  isActive       Boolean   @default(true)
+}
