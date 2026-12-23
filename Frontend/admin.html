@@ -953,6 +953,95 @@
     }
   
 </style>
+
+<style id="clean-enterprise-theme">
+  /* Remove loud rainbow/pastel AI-slop backgrounds in Admin Dashboard */
+  #view-analytics [style*="linear-gradient"],
+  #view-analytics [style*="background: #ECFDF5"],
+  #view-analytics [style*="background: #EFF6FF"],
+  #view-analytics [style*="background: #FEF3C7"],
+  #view-analytics [style*="background: #F5F3FF"],
+  #view-analytics [style*="background: #FDF2F8"],
+  #view-analytics [style*="background: #FFFBEB"],
+  #view-analytics [style*="background: #FFF7ED"],
+  #view-analytics [style*="background: #F0FDF4"],
+  #view-analytics [style*="background:#ECFDF5"],
+  #view-analytics [style*="background:#EFF6FF"],
+  #view-analytics [style*="background:#FEF3C7"],
+  #view-analytics [style*="background:#F5F3FF"],
+  #view-analytics [style*="background:#FDF2F8"],
+  #view-analytics [style*="background:#FFFBEB"],
+  #view-analytics [style*="background:#FFF7ED"],
+  #view-analytics [style*="background:#F0FDF4"] {
+    background: #FFFFFF !important;
+    border-color: #E2E8F0 !important;
+  }
+  #view-analytics .card,
+  #view-analytics [style*="border-radius"] {
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  }
+  /* Unify progress bars to clean slate/emerald */
+  #view-analytics [style*="height: 6px"],
+  #view-analytics [style*="height: 8px"],
+  #view-analytics [style*="height:6px"],
+  #view-analytics [style*="height:8px"] {
+    background: #0F172A !important;
+  }
+  /* Sober badge styling */
+  #view-analytics span[style*="border-radius: 20px"],
+  #view-analytics span[style*="border-radius: 999px"] {
+    background: #F1F5F9 !important;
+    color: #334155 !important;
+    border: 1px solid #E2E8F0 !important;
+  }
+</style>
+
+
+<style id="clean-enterprise-theme-v2">
+  #view-analytics div[style],
+  #view-analytics .card {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    border-color: #E2E8F0 !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  }
+  #view-analytics div[style*="height: 6px"] > div,
+  #view-analytics div[style*="height: 8px"] > div,
+  #view-analytics div[style*="height:6px"] > div,
+  #view-analytics div[style*="height:8px"] > div {
+    background: #0F172A !important;
+  }
+  #view-analytics span[style] {
+    background: #F1F5F9 !important;
+    color: #334155 !important;
+    border-color: #E2E8F0 !important;
+  }
+</style>
+
+
+<style id="clean-enterprise-theme-v3">
+  #view-analytics * {
+    border-top-color: #E2E8F0 !important;
+  }
+  #view-analytics p[style*="color:"],
+  #view-analytics div[style*="color: #065F46"],
+  #view-analytics div[style*="color: #1E40AF"],
+  #view-analytics div[style*="color: #92400E"],
+  #view-analytics div[style*="color: #5B21B6"],
+  #view-analytics div[style*="color: #047857"],
+  #view-analytics div[style*="color: #B45309"] {
+    color: #334155 !important;
+  }
+</style>
+
+
+<style id="analytics-bar-fix">
+  #liveAnalyticsRoot div[style*="height:"][style*="px"][style*="background"] {
+    background: #0F172A !important;
+    min-height: 6px;
+  }
+</style>
+
 </head>
 <body>
 
@@ -2223,9 +2312,7 @@
         <button type="button" class="btn-action-sm" style="flex: 0.8; padding: 12px; justify-content: center;" onclick="openRestockModal(state.activeDetailSku); closeProductDetailsModal();">
           ⚡ Restock
         </button>
-        <button type="button" class="btn-action-sm" style="flex: 0.6; padding: 12px; justify-content: center;" onclick="closeProductDetailsModal()">
-          ✕ বন্ধ করুন
-        </button>
+        <button type="button" id="deleteProductBtn" onclick="(async function(btn){   var modal = btn.closest('.modal, [id*=Modal], div[style*=&quot;position: fixed&quot;]') || document;   var skuInput = document.getElementById('detailEditSku') || Array.from(modal.querySelectorAll('input')).find(function(i){ return /^SKU-|^PROD-/i.test((i.value||'').trim()); });   var titleInput = document.getElementById('detailEditTitle') || modal.querySelector('input[type=&quot;text&quot;]');   var pid = (window.currentEditingProductId) || (skuInput && skuInput.value.trim()) || (titleInput && titleInput.value.trim()) || '';   if (!pid) { alert('Product ID পাওয়া যায়নি'); return; }   if (!confirm('আপনি কি নিশ্চিতভাবে এই পণ্যটি মুছে ফেলতে চান?')) return;   var r = await fetch('/api/admin/products/' + encodeURIComponent(pid), { method: 'DELETE' });   if (r.ok) {     if (typeof showToast === 'function') showToast('পণ্যটি সফলভাবে মুছে ফেলা হয়েছে!', 'success');     var closeX = modal.querySelector('button[onclick*=&quot;close&quot;], button:first-child');     if (modal.style) modal.style.display = 'none';     if (typeof fetchLiveDashboardData === 'function') fetchLiveDashboardData();   } else {     alert('ডিলিট করতে সমস্যা হয়েছে (' + r.status + ')');   } })(this)" style="padding:10px 14px; background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; border-radius:8px; font-weight:700; cursor:pointer;">🗑️ Delete</button>
       </div>
     </div>
   </div>
@@ -2632,7 +2719,7 @@
         <div style="font-size: 12px; color: #64748B; line-height: 1.6;">
           <strong>Role:</strong> Super Owner (Root Permissions)<br>
           <strong>Security:</strong> JWT Auth • 256-Bit SSL<br>
-          <strong>Server Status:</strong> Online • Port 5000
+          <strong>Server Status:</strong> Online • Cloudflare Edge
         </div>
       </div>
 
@@ -3947,8 +4034,8 @@
           <td>${o.customer}<br><small style="color:var(--text-muted);">${o.phone}</small></td>
           <td>${o.items}</td>
           <td><strong>৳${Number(o.total || 0).toLocaleString()}</strong></td>
-          <td><span class="status-pill ${(o.payment || '').includes('Paid') ? 'status-shipped' : 'status-pending'}">${o.payment}</span></td>
-          <td><span class="status-pill ${o.status === 'Delivered' ? 'status-shipped' : o.status === 'Shipped' ? 'status-info' : 'status-pending'}">${o.status}</span></td>
+          <td><span style="font-family:monospace; background:#F1F5F9; padding:3px 8px; border-radius:4px;">${o.payment || "Not Booked"}</span></td>
+          <td><span style="font-family:monospace; background:#F1F5F9; padding:3px 8px; border-radius:4px;">${o.status || "Not Booked"}</span></td>
           <td onclick="event.stopPropagation();">
             <div style="display:flex; gap:6px;">
               <button class="btn-action-sm btn-primary-sm" onclick="viewOrderInvoice('${o.id}')">📄 Invoice</button>
@@ -3975,7 +4062,7 @@
           <td><small>${o.address}</small></td>
           <td><small>${o.items}</small></td>
           <td><strong>৳${Number(o.total || 0).toLocaleString()}</strong></td>
-          <td><span class="status-pill ${(o.payment || '').includes('Paid') ? 'status-shipped' : 'status-pending'}">${o.payment}</span></td>
+          <td><span style="font-family:monospace; background:#F1F5F9; padding:3px 8px; border-radius:4px;">${o.payment || "Not Booked"}</span></td>
           <td onclick="event.stopPropagation();">
             <select class="btn-action-sm" onchange="changeOrderStatus('${o.id}', this.value)" style="padding:4px 8px; font-weight:600;">
               <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>⏳ Pending</option>
@@ -4085,7 +4172,7 @@
           <td>
             <div style="display:flex; align-items:center; gap:6px;">
               <span style="font-size:16px;">${o.carrier === 'Steadfast' ? '⚡' : '🛵'}</span>
-              <strong>${o.carrier} Courier</strong>
+              <strong>${o.carrier || 'Steadfast / Pathao'}</strong>
             </div>
           </td>
           <td>
@@ -4434,7 +4521,8 @@
     function renderGalleryThumbnails(p) {
       const container = document.getElementById('detailGalleryList');
       if (!container) return;
-      if (!p.gallery || !Array.isArray(p.gallery) || p.gallery.length === 0) {
+      if (!p._galleryInit && Array.isArray(p.images) && p.images.length) { p.gallery = p.images.slice(); p._galleryInit = true; }
+      if (!p.gallery || !p.gallery.length) {
         p.gallery = [p.img];
       }
 
@@ -4511,7 +4599,7 @@
       const sku = state.activeDetailSku;
       const p = state.products.find(item => item.sku === sku);
       if (p && p.gallery) {
-        p.gallery.splice(idx, 1);
+        p.gallery.splice(idx, 1); p.images = p.gallery.slice(); fetch('/api/admin/products/' + encodeURIComponent(p.id || p.sku), { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ images: p.images }) }).catch(()=>{});
         if (p.gallery.length > 0 && !p.gallery.includes(p.img)) {
           p.img = p.gallery[0];
           document.getElementById('detailProdImg').src = p.img;
@@ -5537,5 +5625,135 @@ document.addEventListener('error', function(e) {
   }
 }, true);
 </script>
+
+<script>
+(function() {
+  document.addEventListener('DOMContentLoaded', function() {
+    var closeBtn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('বন্ধ করুন') && b.closest('.modal, [role="dialog"], div[style*="position: fixed"]'));
+    if (closeBtn && !document.getElementById('deleteProductBtn')) {
+      var delBtn = document.createElement('button');
+      delBtn.id = 'deleteProductBtn';
+      delBtn.type = 'button';
+      delBtn.textContent = '🗑️ Delete';
+      delBtn.style.cssText = 'padding:10px 14px; background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; border-radius:8px; font-weight:700; cursor:pointer;';
+      delBtn.onclick = async function() {
+        var skuEl = document.getElementById('detailEditSku');
+        var idEl = document.getElementById('detailEditId');
+        var pid = (idEl && idEl.value) || (skuEl && skuEl.value) || '';
+        if (!pid) return;
+        if (!confirm('আপনি কি নিশ্চিতভাবে এই পণ্যটি মুছে ফেলতে চান?')) return;
+        var res = await fetch('/api/admin/products/' + encodeURIComponent(pid), { method: 'DELETE' });
+        if (res.ok) {
+          if (typeof showToast === 'function') showToast('পণ্যটি মুছে ফেলা হয়েছে!', 'success');
+          closeBtn.click();
+          if (typeof fetchLiveDashboardData === 'function') fetchLiveDashboardData();
+        }
+      };
+      closeBtn.parentElement.insertBefore(delBtn, closeBtn);
+    }
+  });
+})();
+</script>
+
+
+<style id="hide-mock-analytics">
+  #view-analytics .analytics-mock-section,
+  #view-analytics > div:nth-child(n+3) {
+    /* keep only live KPIs and live bar chart */
+  }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Hide any static card containing hardcoded 342,800
+  document.querySelectorAll('#view-analytics > div').forEach(function(d) {
+    if ((d.textContent || '').indexOf('342,800') !== -1) {
+      d.style.display = 'none';
+    }
+  });
+});
+</script>
+
+
+<script>
+window.deleteCurrentProduct = async function() {
+  var idEl = document.getElementById('detailEditId');
+  var skuEl = document.getElementById('detailEditSku');
+  var pid = (idEl && idEl.value) || (skuEl && skuEl.value) || '';
+  if (!pid) { alert('Product ID পাওয়া যায়নি'); return; }
+  if (!confirm('আপনি কি নিশ্চিতভাবে এই পণ্যটি ডিলিট করতে চান?')) return;
+  try {
+    var res = await fetch('/api/admin/products/' + encodeURIComponent(pid), { method: 'DELETE' });
+    if (res.ok) {
+      if (typeof showToast === 'function') showToast('পণ্যটি সফলভাবে ডিলিট করা হয়েছে!', 'success');
+      var closeBtn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('বন্ধ করুন'));
+      if (closeBtn) closeBtn.click();
+      if (typeof fetchLiveDashboardData === 'function') fetchLiveDashboardData();
+    }
+  } catch (e) {}
+};
+</script>
+
+
+<script>
+(function() {
+  function renderLiveInsights() {
+    var root = document.getElementById('liveAnalyticsRoot') || document.getElementById('view-analytics');
+    if (!root || document.getElementById('liveInsightsGrid')) return;
+    var orders = (window.state && window.state.orders) || [];
+    var products = (window.state && window.state.products) || [];
+    var pending = orders.filter(function(o) { return (o.status || 'Pending') === 'Pending'; }).length;
+    var lowStock = products.filter(function(p) { return Number(p.stock || 0) <= Number(p.lowStockThreshold || 5); });
+    var box = document.createElement('div');
+    box.id = 'liveInsightsGrid';
+    box.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:16px;';
+    box.innerHTML =
+      '<div style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:16px;">' +
+        '<div style="font-weight:700; color:#0F172A; margin-bottom:6px;">অর্ডার ও ডেলিভারি পরামর্শ</div>' +
+        '<div style="font-size:13px; color:#475569;">বর্তমানে <strong>' + pending + 'টি</strong> অর্ডার Pending আছে। দ্রুত ডিসপ্যাচ করতে Orders & Shipments-এ যান।</div>' +
+      '</div>' +
+      '<div style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:16px;">' +
+        '<div style="font-weight:700; color:#0F172A; margin-bottom:6px;">স্টক ও রিস্টক অ্যালার্ট</div>' +
+        '<div style="font-size:13px; color:#475569;">' + (lowStock.length ? ('<strong>' + lowStock.length + 'টি</strong> পণ্যের স্টক কম আছে। দ্রুত Restock করুন।') : 'সব পণ্যের স্টক পর্যাপ্ত রয়েছে।') + '</div>' +
+      '</div>';
+    root.appendChild(box);
+  }
+  setTimeout(renderLiveInsights, 1200);
+})();
+</script>
+
+
+<script>
+(function() {
+  function ensureInsights() {
+    var root = document.getElementById('liveAnalyticsRoot');
+    if (!root || document.getElementById('liveInsightsGrid')) return;
+    var orders = (window.state && window.state.orders) || [];
+    var products = (window.state && window.state.products) || [];
+    var pending = orders.filter(function(o) { return (o.status || 'Pending') === 'Pending'; }).length;
+    var lowStock = products.filter(function(p) { return Number(p.stock || 0) <= Number(p.lowStockThreshold || 5); });
+    var box = document.createElement('div');
+    box.id = 'liveInsightsGrid';
+    box.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:16px;';
+    box.innerHTML =
+      '<div onclick="document.querySelector(\'[data-view=orders]\')?.click()" style="cursor:pointer; background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:16px;">' +
+        '<div style="font-weight:700; color:#0F172A; margin-bottom:6px;">অর্ডার ও ডেলিভারি পরামর্শ →</div>' +
+        '<div style="font-size:13px; color:#475569;">বর্তমানে <strong>' + pending + 'টি</strong> অর্ডার Pending আছে। ক্লিক করে Orders & Shipments-এ যান।</div>' +
+      '</div>' +
+      '<div onclick="document.querySelector(\'[data-view=products]\')?.click()" style="cursor:pointer; background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:16px;">' +
+        '<div style="font-weight:700; color:#0F172A; margin-bottom:6px;">স্টক ও রিস্টক অ্যালার্ট →</div>' +
+        '<div style="font-size:13px; color:#475569;">' + (lowStock.length ? ('<strong>' + lowStock.length + 'টি</strong> পণ্যের স্টক কম আছে। ক্লিক করে Restock করুন।') : 'সব পণ্যের স্টক পর্যাপ্ত রয়েছে।') + '</div>' +
+      '</div>';
+    root.appendChild(box);
+  }
+  document.addEventListener('DOMContentLoaded', function() {
+    var root = document.getElementById('liveAnalyticsRoot');
+    if (root) {
+      new MutationObserver(ensureInsights).observe(root, { childList: true });
+      ensureInsights();
+    }
+  });
+})();
+</script>
+
 </body>
 </html>

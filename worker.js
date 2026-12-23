@@ -1537,6 +1537,18 @@ async function handleBuiltInApi(request, url, env) {
   }
 
   // Admin Auth
+  
+  if ((path.startsWith('/api/admin/products/') || path.startsWith('/api/products/')) && method === 'DELETE') {
+    if (!(await isAdminAuthenticated(request, env))) return jsonRes({ ok: false, success: false, message: 'Unauthorized' }, 401, request);
+    const pid = decodeURIComponent(path.split('/').pop() || '');
+    const before = (store.products || []).length;
+    store.products = (store.products || []).filter(p => String(p.id) !== pid && String(p.sku) !== pid && String(p.name) !== pid && String(p.title) !== pid);
+    if (env && env.STORE_KV) {
+      try { await env.STORE_KV.put('products', JSON.stringify(store.products)); } catch (e) {}
+    }
+    return jsonRes({ ok: true, success: true, removed: before - store.products.length, message: 'পণ্যটি সফলভাবে মুছে ফেলা হয়েছে!' }, 200, request);
+  }
+
   if (path === '/api/admin/auth-status' && method === 'GET') {
     const authenticated = await isAdminAuthenticated(request, env);
     const resData = {
