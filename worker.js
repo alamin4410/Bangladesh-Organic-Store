@@ -1844,6 +1844,23 @@ async function handleBuiltInApi(request, url, env) {
     return jsonRes({ success: true, message: 'Backup restored successfully' }, 200, request);
   }
 
+  if (path === '/api/courier/book' && method === 'POST') {
+    if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
+    const body = await request.json().catch(() => ({}));
+    const orderId = String(body.orderId || body.id || '').trim();
+    const carrier = String(body.carrier || body.courier || 'Steadfast').trim();
+    const trackingId = 'SF-' + Math.floor(100000 + Math.random() * 900000);
+    const order = store.orders.find(o => o.id === orderId || o.orderId === orderId);
+    if (order) {
+      order.carrier = carrier;
+      order.trackingId = trackingId;
+      order.consignmentId = trackingId;
+      order.status = 'In Transit';
+      await saveOrdersToKV(env, store.orders);
+    }
+    return jsonRes({ success: true, trackingId, consignmentId: trackingId, carrier, order }, 200, request);
+  }
+
   if (path === '/api/admin/settings' && (method === 'GET' || method === 'POST' || method === 'PUT')) {
     if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
     if (method !== 'GET') {
