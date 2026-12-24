@@ -5830,7 +5830,50 @@ window.deleteCurrentProduct = async function() {
             }
           };
 
+          const btnCoupons = document.createElement('button');
+          btnCoupons.id = 'couponsQuickBtn';
+          btnCoupons.className = 'btn btn-outline';
+          btnCoupons.style.cssText = 'margin-left:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#111827;font-weight:600;cursor:pointer;';
+          btnCoupons.textContent = 'Coupons';
+          btnCoupons.onclick = openCouponsModal;
+
+          const btnRestore = document.createElement('button');
+          btnRestore.id = 'kvRestoreBtn';
+          btnRestore.className = 'btn btn-outline';
+          btnRestore.style.cssText = 'margin-left:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#111827;font-weight:600;cursor:pointer;';
+          btnRestore.textContent = 'Restore JSON';
+          btnRestore.onclick = function () {
+            const inp = document.createElement('input');
+            inp.type = 'file';
+            inp.accept = '.json,application/json';
+            inp.onchange = async function (e) {
+              const file = e.target.files && e.target.files[0];
+              if (!file) return;
+              try {
+                const json = JSON.parse(await file.text());
+                const r = await fetch('/api/admin/restore', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  credentials: 'include',
+                  body: JSON.stringify(json)
+                });
+                const d = await r.json();
+                if (d && d.success) {
+                  alert('Backup restored successfully! Reloading...');
+                  window.location.reload();
+                } else {
+                  alert('Restore failed: ' + (d.message || 'Error'));
+                }
+              } catch (err) {
+                alert('Invalid JSON file: ' + err.message);
+              }
+            };
+            inp.click();
+          };
+
+          topActions.prepend(btnRestore);
           topActions.prepend(btnBackup);
+          topActions.prepend(btnCoupons);
           topActions.prepend(btnCms);
         }
         // Dynamically update Orders & Shipments filter button counts
@@ -5901,6 +5944,61 @@ window.deleteCurrentProduct = async function() {
             alert('Storefront CMS updated & published live!');
             modal.remove();
           }
+        };
+      };
+
+      window.openCouponsModal = async function () {
+        let existing = document.getElementById('couponsManagerModal');
+        if (existing) existing.remove();
+        const res = await fetch('/api/admin/coupons', { credentials: 'include' });
+        const data = await res.json().catch(() => ({ coupons: [] }));
+        const list = data.coupons || [];
+        const modal = document.createElement('div');
+        modal.id = 'couponsManagerModal';
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+        const rowsHtml = list.map(c => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:6px;">
+            <div><strong>${c.code}</strong> <span style="font-size:12px;color:#64748b;">(${c.type}: ${c.value}, Min: ৳${c.minOrder || 0})</span></div>
+            <button onclick="(async function(){await fetch('/api/admin/coupons?code=${encodeURIComponent(c.code)}',{method:'DELETE',credentials:'include'});openCouponsModal();})()" style="background:#fee2e2;color:#b91c1c;border:none;padding:4px 10px;border-radius:6px;cursor:pointer;font-weight:600;">Delete</button>
+          </div>`).join('') || '<p style="color:#64748b;font-size:13px;">No coupons found.</p>';
+        modal.innerHTML = `
+          <div style="background:#fff;border-radius:12px;max-width:480px;width:100%;padding:20px;box-shadow:0 20px 40px rgba(0,0,0,0.2);max-height:90vh;overflow-y:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <h3 style="margin:0;font-size:18px;color:#111827;">Coupons & Offers Manager</h3>
+              <button onclick="document.getElementById('couponsManagerModal').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;">×</button>
+            </div>
+            <div style="margin-bottom:14px;">${rowsHtml}</div>
+            <div style="border-top:1px solid #e2e8f0;padding-top:12px;">
+              <input id="newCpnCode" placeholder="Coupon Code (e.g. SAVE200)" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:8px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+                <select id="newCpnType" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
+                  <option value="fixed">Fixed (৳)</option>
+                  <option value="percent">Percent (%)</option>
+                  <option value="freeship">Free Ship</option>
+                </select>
+                <input id="newCpnVal" type="number" placeholder="Value" value="100" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
+                <input id="newCpnMin" type="number" placeholder="Min ৳" value="500" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
+              </div>
+              <button id="saveCpnBtn" style="width:100%;padding:10px;background:#111827;color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;">Add / Update Coupon</button>
+            </div>
+          </div>`;
+        document.body.appendChild(modal);
+        document.getElementById('saveCpnBtn').onclick = async function () {
+          const code = document.getElementById('newCpnCode').value.trim().toUpperCase();
+          if (!code) return alert('Enter a coupon code');
+          await fetch('/api/admin/coupons', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+              code,
+              type: document.getElementById('newCpnType').value,
+              value: Number(document.getElementById('newCpnVal').value || 0),
+              minOrder: Number(document.getElementById('newCpnMin').value || 0),
+              active: true
+            })
+          });
+          openCouponsModal();
         };
       };
     })();
