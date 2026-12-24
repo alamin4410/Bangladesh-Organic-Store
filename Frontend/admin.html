@@ -5806,14 +5806,27 @@ window.deleteCurrentProduct = async function() {
           btnBackup.style.cssText = 'margin-left:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#111827;font-weight:600;cursor:pointer;';
           btnBackup.textContent = 'Backup JSON';
           btnBackup.onclick = async function () {
-            const r = await fetch('/api/admin/backup');
-            const d = await r.json();
-            if (d.success) {
-              const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
-              const a = document.createElement('a');
-              a.href = URL.createObjectURL(blob);
-              a.download = 'bangladesh-organic-store-backup.json';
-              a.click();
+            try {
+              btnBackup.textContent = 'Downloading...';
+              const r = await fetch('/api/admin/backup', { credentials: 'include' });
+              const d = await r.json();
+              if (d && d.success) {
+                const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'bangladesh-organic-store-backup.json';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+              } else {
+                alert('Backup failed: ' + (d.message || 'Please login again'));
+              }
+            } catch (err) {
+              alert('Backup error: ' + err.message);
+            } finally {
+              btnBackup.textContent = 'Backup JSON';
             }
           };
 
@@ -5943,14 +5956,27 @@ window.deleteCurrentProduct = async function() {
           btnBackup.style.cssText = 'margin-left:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#111827;font-weight:600;cursor:pointer;';
           btnBackup.textContent = 'Backup JSON';
           btnBackup.onclick = async function () {
-            const r = await fetch('/api/admin/backup');
-            const d = await r.json();
-            if (d.success) {
-              const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
-              const a = document.createElement('a');
-              a.href = URL.createObjectURL(blob);
-              a.download = 'bangladesh-organic-store-backup.json';
-              a.click();
+            try {
+              btnBackup.textContent = 'Downloading...';
+              const r = await fetch('/api/admin/backup', { credentials: 'include' });
+              const d = await r.json();
+              if (d && d.success) {
+                const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'bangladesh-organic-store-backup.json';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+              } else {
+                alert('Backup failed: ' + (d.message || 'Please login again'));
+              }
+            } catch (err) {
+              alert('Backup error: ' + err.message);
+            } finally {
+              btnBackup.textContent = 'Backup JSON';
             }
           };
 
