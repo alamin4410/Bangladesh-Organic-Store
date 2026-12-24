@@ -4857,7 +4857,7 @@
       if (!order) return;
 
       state.activeParcelOrderId = orderId;
-      document.getElementById('ctCarrierTitle').textContent = order.carrier + ' Express Courier Network';
+      document.getElementById('ctCarrierTitle').textContent = (order.carrier || 'Steadfast') + ' Express Courier Network';
       document.getElementById('ctTrackingNo').textContent = order.tracking;
       document.getElementById('ctRecipient').textContent = order.customer;
       document.getElementById('ctPhone').textContent = order.phone;
@@ -5094,7 +5094,7 @@
       document.getElementById('invShippingEdit').value = order.shipping;
 
       document.getElementById('invPaymentMode').textContent = order.payment;
-      document.getElementById('invCarrier').textContent = order.carrier + ' Express';
+      document.getElementById('invCarrier').textContent = (order.carrier || 'Steadfast') + ' Express';
       document.getElementById('invTrackingCode').textContent = order.tracking;
 
       const isPaid = (order.payment || '').includes('Paid');
@@ -5820,6 +5820,27 @@ window.deleteCurrentProduct = async function() {
           topActions.prepend(btnBackup);
           topActions.prepend(btnCms);
         }
+        // Dynamically update Orders & Shipments filter button counts
+        setInterval(function () {
+          var rows = document.querySelectorAll('#ordersTableBody tr, #ordersListBody tr');
+          if (!rows.length) return;
+          var total = 0, pending = 0, transit = 0, delivered = 0;
+          rows.forEach(function (r) {
+            var txt = (r.textContent || '').toLowerCase();
+            if (!txt.trim()) return;
+            total++;
+            if (txt.includes('delivered')) delivered++;
+            else if (txt.includes('transit') || txt.includes('shipped')) transit++;
+            else pending++;
+          });
+          document.querySelectorAll('.filter-btn').forEach(function (b) {
+            var t = b.textContent || '';
+            if (t.startsWith('All')) b.textContent = 'All (' + total + ')';
+            else if (t.startsWith('Pending')) b.textContent = 'Pending (' + pending + ')';
+            else if (t.startsWith('In Transit')) b.textContent = 'In Transit (' + transit + ')';
+            else if (t.startsWith('Delivered')) b.textContent = 'Delivered (' + delivered + ')';
+          });
+        }, 1500);
       });
 
       window.openStorefrontCmsModal = async function () {
