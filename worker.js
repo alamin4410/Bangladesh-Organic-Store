@@ -1,3 +1,13 @@
+async function loadKV(env, key, fallback) {
+  if (!env || !env.STORE_KV) return fallback;
+  try {
+    const val = await env.STORE_KV.get(key, 'json');
+    return val !== null && val !== undefined ? val : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
 function corsHeaders(request) {
   const reqOrigin = (request && request.headers && request.headers.get('Origin')) || '';
   const isLocalhost = /^http:\/\/localhost(:\d+)?$/i.test(reqOrigin);
