@@ -5690,7 +5690,7 @@
   document.addEventListener('DOMContentLoaded', async function() {
     var ae = document.getElementById('adminEmail');
     var ap = document.getElementById('adminPassword');
-    if (ae) ae.value = '';
+    if (ae && !ae.value) ae.value = 'alamin.asdi4410@gmail.com';
     if (ap) ap.value = '';
     var setup = document.getElementById('firstTimeSetupBox');
     if (setup) setup.remove();
