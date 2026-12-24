@@ -1875,6 +1875,19 @@ async function handleBuiltInApi(request, url, env) {
     return jsonRes({ success: true, trackingId, consignmentId: trackingId, carrier, order }, 200, request);
   }
 
+  if (path === '/api/admin/integrations' && (method === 'GET' || method === 'PUT' || method === 'POST')) {
+    if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
+    if (method !== 'GET') {
+      const body = await request.json().catch(() => ({}));
+      const prev = await loadKV(env, 'integrations', {});
+      const updated = Object.assign({}, prev, body);
+      await saveKV(env, 'integrations', updated);
+      return jsonRes({ success: true, integrations: updated }, 200, request);
+    }
+    const integrations = await loadKV(env, 'integrations', {});
+    return jsonRes({ success: true, integrations }, 200, request);
+  }
+
   if (path === '/api/admin/hard-reset' && method === 'POST') {
     if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
     store.orders = [];

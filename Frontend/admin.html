@@ -6039,7 +6039,15 @@ window.deleteCurrentProduct = async function() {
             <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Promo Banner Title</label>
             <input id="cmsPromoTitle" value="${cfg.promoTitle || 'স্পেশাল অফারে ৳২০০ ছাড়!'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Helpline Phone</label>
-            <input id="cmsHelpline" value="${cfg.helpline || '+৮৮০ ১৬১৩-২৯৫৮৫৯'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:14px;">
+            <input id="cmsHelpline" value="${cfg.helpline || '+৮৮০ ১৬১৩-২৯৫৮৫৯'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
+            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Top Announcement Bar Text (খালি রাখলে দেখাবে না)</label>
+            <input id="cmsAnnouncement" value="${cfg.announcementText || ''}" placeholder="যেমন: ঈদ উপলক্ষে ২,৫০০৳+ অর্ডারে ফ্রি ডেলিভারি!" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
+            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Hero Slide 1 Main Title</label>
+            <input id="cmsHeroTitle1" value="${cfg.heroTitle1 || ''}" placeholder="প্রথম স্লাইডের বড় হেডিং" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
+            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">SEO Website Title</label>
+            <input id="cmsSeoTitle" value="${cfg.seoTitle || 'Bangladesh Organic Store | 100% Pure & Organic Products'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
+            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Footer Copyright Text</label>
+            <input id="cmsFooterCopy" value="${cfg.footerCopy || ''}" placeholder="© 2026 বাংলাদেশ অর্গানিক স্টোর" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:14px;">
             <button id="cmsSaveBtn" style="width:100%;padding:10px;background:#111827;color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;">Save & Publish to Storefront</button>
           </div>`;
         document.body.appendChild(modal);
@@ -6049,7 +6057,11 @@ window.deleteCurrentProduct = async function() {
             brandNameBn: document.getElementById('cmsBrandBn').value,
             promoTag: document.getElementById('cmsPromoTag').value,
             promoTitle: document.getElementById('cmsPromoTitle').value,
-            helpline: document.getElementById('cmsHelpline').value
+            helpline: document.getElementById('cmsHelpline').value,
+            announcementText: document.getElementById('cmsAnnouncement').value.trim(),
+            heroTitle1: document.getElementById('cmsHeroTitle1').value.trim(),
+            seoTitle: document.getElementById('cmsSeoTitle').value.trim(),
+            footerCopy: document.getElementById('cmsFooterCopy').value.trim()
           };
           const r = await fetch('/api/admin/storefront/config', {
             method: 'PUT',
