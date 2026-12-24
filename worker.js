@@ -1817,15 +1817,19 @@ async function handleBuiltInApi(request, url, env) {
 
   if (path === '/api/admin/backup' && method === 'GET') {
     if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
-    const storefrontConfig = await loadKV(env, 'storefront_config', {});
-    const coupons = await loadKV(env, 'coupons', []);
+    let storefrontConfig = {};
+    let coupons = [];
+    if (env && env.STORE_KV) {
+      try { storefrontConfig = (await env.STORE_KV.get('storefront_config', 'json')) || {}; } catch (e) {}
+      try { coupons = (await env.STORE_KV.get('coupons', 'json')) || []; } catch (e) {}
+    }
     return jsonRes({
       success: true,
       exportedAt: new Date().toISOString(),
       data: {
-        products: store.products,
-        orders: store.orders,
-        settings: store.settings,
+        products: store.products || [],
+        orders: store.orders || [],
+        settings: store.settings || {},
         storefront_config: storefrontConfig,
         coupons
       }
