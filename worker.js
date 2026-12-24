@@ -1,7 +1,7 @@
 function corsHeaders(request) {
   const reqOrigin = (request && request.headers && request.headers.get('Origin')) || '';
   const isLocalhost = /^http:\/\/localhost(:\d+)?$/i.test(reqOrigin);
-  const origin = (reqOrigin === 'https://bangladesh.organic-store.workers.dev' || isLocalhost) ? reqOrigin : 'https://bangladesh.organic-store.workers.dev';
+  const origin = (reqOrigin === 'https://bangladesh-organic-store.livebd.workers.dev' || reqOrigin === 'https://bangladesh.organic-store.workers.dev' || isLocalhost) ? reqOrigin : 'https://bangladesh-organic-store.livebd.workers.dev';
   return {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
@@ -1757,6 +1757,91 @@ async function handleBuiltInApi(request, url, env) {
     }
     await saveOrdersToKV(env, store.orders);
     return jsonRes({ success: true, order }, 200, request);
+  }
+
+  if (path === '/api/storefront/config' && method === 'GET') {
+    const cfg = await loadKV(env, 'storefront_config', {
+      brandNameEn: 'BANGLADESH ORGANIC STORE',
+      brandNameBn: 'বাংলাদেশ অর্গানিক স্টোর',
+      promoTag: 'মধু স্পেশাল কম্বোপ্যাক',
+      promoTitle: 'স্পেশাল অফারে ৳২০০ ছাড়!',
+      promoDesc: 'সরাসরি নিজস্ব তত্ত্বাবধানে প্রস্তুত ১০০% খাঁটি প্রিমিয়াম পণ্য সরাসরি হোম ডেলিভারি।',
+      helpline: '+৮৮০ ১৬১৩-২৯৫৮৫৯',
+      supportEmail: 'hello.alaminmedia@gmail.com',
+      address: 'গুলশান-১, ঢাকা ১২১২, বাংলাদেশ'
+    });
+    return jsonRes({ success: true, config: cfg }, 200, request);
+  }
+
+  if (path === '/api/admin/storefront/config' && (method === 'GET' || method === 'POST' || method === 'PUT')) {
+    if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
+    if (method !== 'GET') {
+      const body = await request.json().catch(() => ({}));
+      const prev = await loadKV(env, 'storefront_config', {});
+      const updated = Object.assign({}, prev, body);
+      await saveKV(env, 'storefront_config', updated);
+      return jsonRes({ success: true, config: updated }, 200, request);
+    }
+    const cfg = await loadKV(env, 'storefront_config', {});
+    return jsonRes({ success: true, config: cfg }, 200, request);
+  }
+
+  if (path === '/api/admin/coupons' && (method === 'GET' || method === 'POST' || method === 'DELETE')) {
+    if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
+    const defaultCoupons = [
+      { code: 'NEW100', type: 'fixed', value: 100, minOrder: 500, active: true },
+      { code: 'EID15', type: 'percent', value: 15, minOrder: 1000, active: true },
+      { code: 'FREESHIP', type: 'freeship', value: 0, minOrder: 800, active: true }
+    ];
+    let coupons = await loadKV(env, 'coupons', defaultCoupons);
+    if (method === 'POST') {
+      const body = await request.json().catch(() => ({}));
+      const code = String(body.code || '').trim().toUpperCase();
+      if (!code) return jsonRes({ success: false, message: 'Coupon code required' }, 400, request);
+      coupons = coupons.filter(c => c.code !== code);
+      coupons.unshift({
+        code,
+        type: body.type || 'fixed',
+        value: Number(body.value || 0),
+        minOrder: Number(body.minOrder || 0),
+        active: body.active !== false
+      });
+      await saveKV(env, 'coupons', coupons);
+    } else if (method === 'DELETE') {
+      const code = String(url.searchParams.get('code') || '').trim().toUpperCase();
+      coupons = coupons.filter(c => c.code !== code);
+      await saveKV(env, 'coupons', coupons);
+    }
+    return jsonRes({ success: true, coupons }, 200, request);
+  }
+
+  if (path === '/api/admin/backup' && method === 'GET') {
+    if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
+    const storefrontConfig = await loadKV(env, 'storefront_config', {});
+    const coupons = await loadKV(env, 'coupons', []);
+    return jsonRes({
+      success: true,
+      exportedAt: new Date().toISOString(),
+      data: {
+        products: store.products,
+        orders: store.orders,
+        settings: store.settings,
+        storefront_config: storefrontConfig,
+        coupons
+      }
+    }, 200, request);
+  }
+
+  if (path === '/api/admin/restore' && method === 'POST') {
+    if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
+    const body = await request.json().catch(() => ({}));
+    const d = body.data || body;
+    if (Array.isArray(d.products)) { store.products = d.products; await saveKV(env, 'products', store.products); }
+    if (Array.isArray(d.orders)) { store.orders = d.orders; await saveOrdersToKV(env, store.orders); }
+    if (d.settings && typeof d.settings === 'object') { store.settings = d.settings; await saveKV(env, 'settings', store.settings); }
+    if (d.storefront_config && typeof d.storefront_config === 'object') { await saveKV(env, 'storefront_config', d.storefront_config); }
+    if (Array.isArray(d.coupons)) { await saveKV(env, 'coupons', d.coupons); }
+    return jsonRes({ success: true, message: 'Backup restored successfully' }, 200, request);
   }
 
   if (path === '/api/admin/settings' && (method === 'GET' || method === 'POST' || method === 'PUT')) {
