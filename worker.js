@@ -1865,6 +1865,13 @@ async function handleBuiltInApi(request, url, env) {
     return jsonRes({ success: true, trackingId, consignmentId: trackingId, carrier, order }, 200, request);
   }
 
+  if (path === '/api/admin/hard-reset' && method === 'POST') {
+    if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
+    store.orders = [];
+    await saveOrdersToKV(env, []);
+    return jsonRes({ success: true, message: 'All test orders and sales data cleared' }, 200, request);
+  }
+
   if (path === '/api/admin/settings' && (method === 'GET' || method === 'POST' || method === 'PUT')) {
     if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
     if (method !== 'GET') {

@@ -5968,6 +5968,25 @@ window.deleteCurrentProduct = async function() {
             inp.click();
           };
 
+          const btnReset = document.createElement('button');
+          btnReset.id = 'hardResetBtn';
+          btnReset.className = 'btn btn-outline';
+          btnReset.style.cssText = 'margin-left:6px;padding:6px 12px;border-radius:8px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-weight:600;cursor:pointer;';
+          btnReset.textContent = 'Reset Test Data';
+          btnReset.onclick = async function () {
+            const ans = prompt('সব টেস্ট অর্ডার ও সেলস ডেটা মুছে ফেলতে RESET লিখে OK চাপুন (প্রোডাক্টগুলো অক্ষুণ্ণ থাকবে):');
+            if (ans !== 'RESET') return;
+            const r = await fetch('/api/admin/hard-reset', { method: 'POST', credentials: 'include' });
+            const d = await r.json().catch(() => ({}));
+            if (d && d.success) {
+              alert('All test orders & sales cleared! Reloading...');
+              window.location.reload();
+            } else {
+              alert('Reset failed: ' + (d.message || 'Error'));
+            }
+          };
+
+          topActions.prepend(btnReset);
           topActions.prepend(btnRestore);
           topActions.prepend(btnBackup);
           topActions.prepend(btnCoupons);
