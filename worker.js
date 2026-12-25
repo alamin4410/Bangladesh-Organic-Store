@@ -11,7 +11,7 @@ async function loadKV(env, key, fallback) {
 function corsHeaders(request) {
   const reqOrigin = (request && request.headers && request.headers.get('Origin')) || '';
   const isLocalhost = /^http:\/\/localhost(:\d+)?$/i.test(reqOrigin);
-  const origin = (reqOrigin === 'https://bangladesh-organic-store.livebd.workers.dev' || reqOrigin === 'https://bangladesh.organic-store.workers.dev' || isLocalhost) ? reqOrigin : 'https://bangladesh-organic-store.livebd.workers.dev';
+  const origin = (reqOrigin === 'https://bangladesh-organic-store.livebd.workers.dev' || reqOrigin === 'https://bangladesh-organic-store.livebd.workers.dev' || isLocalhost) ? reqOrigin : 'https://bangladesh-organic-store.livebd.workers.dev';
   return {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
@@ -1776,9 +1776,11 @@ async function handleBuiltInApi(request, url, env) {
       promoTag: 'মধু স্পেশাল কম্বোপ্যাক',
       promoTitle: 'স্পেশাল অফারে ৳২০০ ছাড়!',
       promoDesc: 'সরাসরি নিজস্ব তত্ত্বাবধানে প্রস্তুত ১০০% খাঁটি প্রিমিয়াম পণ্য সরাসরি হোম ডেলিভারি।',
+      promoImage: '',
       helpline: '+৮৮০ ১৬১৩-২৯৫৮৫৯',
       supportEmail: 'hello.alaminmedia@gmail.com',
-      address: 'গুলশান-১, ঢাকা ১২১২, বাংলাদেশ'
+      address: 'গুলশান-১, ঢাকা ১২১২, বাংলাদেশ',
+      heroSlides: []
     });
     return jsonRes({ success: true, config: cfg }, 200, request);
   }

@@ -7820,6 +7820,34 @@ document.addEventListener('DOMContentLoaded', function() {
             const brandSpan = document.querySelector('.logo-brand-text span');
             if (brandH2 && c.brandNameEn) brandH2.textContent = c.brandNameEn;
             if (brandSpan && c.brandNameBn) brandSpan.textContent = c.brandNameBn;
+            const promoBanner = document.querySelector('.hero-right-banner');
+            if (promoBanner) {
+              const pTag = promoBanner.querySelector('span, [class*="tag"]');
+              const pTitle = promoBanner.querySelector('h2, h3');
+              const pDesc = promoBanner.querySelector('p');
+              if (pTag && c.promoTag) pTag.textContent = c.promoTag;
+              if (pTitle && c.promoTitle) pTitle.textContent = c.promoTitle;
+              if (pDesc && c.promoDesc) pDesc.textContent = c.promoDesc;
+            }
+            if (Array.isArray(c.heroSlides)) {
+              const slideEls = document.querySelectorAll('.hero-slide-item');
+              c.heroSlides.forEach((s, i) => {
+                const el = slideEls[i];
+                if (!el || !s) return;
+                const t = el.querySelector('.slide-tag');
+                const sub = el.querySelector('.slide-subtitle-mid');
+                const h = el.querySelector('.slide-title-large');
+                const d = el.querySelector('.slide-desc-small');
+                const b = el.querySelector('.btn-slide-order');
+                const gb = el.querySelector('.slide-gift-badge-box > div:first-child, .slide-gift-badge-box .gift-badge-pill');
+                if (t && s.tag) t.textContent = s.tag;
+                if (sub && s.subtitle) sub.textContent = s.subtitle;
+                if (h && s.title) h.textContent = s.title;
+                if (d && s.desc) d.textContent = s.desc;
+                if (b && s.btnText) b.textContent = s.btnText;
+                if (gb && s.giftBadge) gb.textContent = s.giftBadge;
+              });
+            }
             if (c.seoTitle) document.title = c.seoTitle;
             if (c.heroTitle1) {
               const h1 = document.querySelector('.hero-slide-item .slide-title-large');
