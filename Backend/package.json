@@ -1,20 +1,10 @@
 {
   "name": "alamin-ai-automation-suite",
   "version": "2.0.0",
-  "description": "Full-Stack Web Development & Autonomous AI Operations Engine for Alamin AI Automation",
-  "main": "agency_automation_hub.js",
+  "description": "Bangladesh Organic Store Backend Modules & Verification Suite",
   "scripts": {
-    "start": "node ../server.js",
-    "hub": "node agency_automation_hub.js",
-    "orchestrator": "node alamin_ai_master_orchestrator.js",
-    "facebook:publish": "node scripts/publish_test_post.js",
-    "facebook:auto": "node services/facebook_content_scheduler.js",
-    "whatsapp:verify": "node -e \"require('./services/whatsapp_service').verifyConnection().then(console.log)\"",
-    "agent:dry": "node agents/personal_ai_researcher.js --dry-run",
-    "agent:test-5m": "node agents/personal_ai_researcher.js --interval-5m",
     "uptime:check": "node services/error_monitoring_service.js --dry-run",
     "backup:run": "node services/backup_automation_service.js",
-    "crm:status": "node -e \"console.log(require('./agency_automation_hub').getAgencyStatus())\"",
     "test": "node run_all_tests.js"
   },
   "dependencies": {
@@ -28,11 +18,8 @@
     "morgan": "^1.12.1"
   },
   "keywords": [
-    "ai-automation",
-    "whatsapp-cloud-api",
-    "facebook-marketing-api",
-    "ecommerce-automation",
-    "antigravity-agents"
+    "ecommerce",
+    "bangladesh-organic-store"
   ],
   "author": "Md Al Amin (Alamin AI Automation)",
   "license": "ISC"

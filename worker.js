@@ -10,14 +10,23 @@ async function loadKV(env, key, fallback) {
 
 function corsHeaders(request) {
   const reqOrigin = (request && request.headers && request.headers.get('Origin')) || '';
-  const isLocalhost = /^http:\/\/localhost(:\d+)?$/i.test(reqOrigin);
-  const origin = (reqOrigin === 'https://bangladesh-organic-store.livebd.workers.dev' || reqOrigin === 'https://bangladesh-organic-store.livebd.workers.dev' || isLocalhost) ? reqOrigin : 'https://bangladesh-organic-store.livebd.workers.dev';
+  const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(reqOrigin);
+  const allowedProd = reqOrigin === 'https://bangladesh-organic-store.livebd.workers.dev' || reqOrigin === 'https://bangladesh.organic-store.workers.dev';
+  const origin = (allowedProd || isLocal) ? reqOrigin : 'https://bangladesh-organic-store.livebd.workers.dev';
   return {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Test-Dry-Run',
     'Access-Control-Allow-Credentials': 'true'
   };
+}
+
+function buildCookieHeader(request, name, value, maxAge) {
+  let isHttps = false;
+  try {
+    isHttps = new URL(request.url).protocol === 'https:';
+  } catch (e) {}
+  return `${name}=${value}; Path=/; HttpOnly;${isHttps ? ' Secure;' : ''} SameSite=Lax; Max-Age=${maxAge}`;
 }
 
 function jsonRes(data, status = 200, request = null, extraHeaders = {}) {
@@ -56,17 +65,24 @@ if (!globalThis.__STORE__) {
         deliveryCharge: 70,
         discount: 0,
         total: 920,
-        status: 'Confirmed',
-        createdAt: new Date(Date.now() - 3600000).toISOString()
+        status: 'Confirmed'
       }
     ],
+    customers: [],
+    customerMeta: {},
     adminEmail: 'alamin.asdi4410@gmail.com',
     adminPassword: 'Jtjwpw213',
     settings: {
       storeName: 'Bangladesh Organic Store',
+      supportWhatsapp: '8801613295859',
+      paymentGatewayMode: 'whatsapp_manual',
       insideDhakaCharge: 70,
+      deliveryInsideDhaka: 70,
       suburbanCharge: 120,
-      outsideDhakaCharge: 170
+      outsideDhakaCharge: 170,
+      deliveryOutsideDhaka: 170,
+      enableCOD: true,
+      enableAdvanceDiscount: true
     }
   };
 }
@@ -1224,8 +1240,20 @@ const DEFAULT_PRODUCTS = [
   }
 ];
 
+function generateRandomSecret() {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return toBase64Url(bytes);
+}
+
 function getSessionSecret(env) {
-  return (env && (env.SESSION_SECRET || env.ADMIN_RECOVERY_KEY)) || 'organic-store-hmac-secret-2026-default';
+  if (env && (env.SESSION_SECRET || env.ADMIN_RECOVERY_KEY)) {
+    return String(env.SESSION_SECRET || env.ADMIN_RECOVERY_KEY);
+  }
+  if (!globalThis.__RUNTIME_SESSION_SECRET) {
+    globalThis.__RUNTIME_SESSION_SECRET = generateRandomSecret();
+  }
+  return globalThis.__RUNTIME_SESSION_SECRET;
 }
 
 function toBase64Url(bytes) {
@@ -1321,42 +1349,145 @@ function maskPhone(phone) {
   return s.slice(0, 3) + '****' + s.slice(-3);
 }
 
-async function loadStoreFromKV(env) {
+const DEFAULT_COUPONS = [
+  { code: 'NEW100', type: 'fixed', value: 100, minOrder: 800, active: true },
+  { code: 'EID15', type: 'percent', value: 15, minOrder: 1200, maxDiscount: 300, active: true },
+  { code: 'FREESHIP', type: 'freeship', value: 0, minOrder: 1500, active: true },
+  { code: 'SAVE50', type: 'fixed', value: 50, minOrder: 0, active: true }
+];
+
+let __storeLock = Promise.resolve();
+function withStoreLock(fn) {
+  const next = __storeLock.then(fn, fn);
+  __storeLock = next.catch(() => {});
+  return next;
+}
+
+let __snapshotChain = Promise.resolve();
+let __snapshotDirty = false;
+let __snapshotRunning = false;
+
+function scheduleSnapshotSave(env, ctx) {
+  if (!env || !env.STORE_KV) return Promise.resolve();
+  __snapshotDirty = true;
+  if (__snapshotRunning) return __snapshotChain;
+  __snapshotRunning = true;
+  const run = async () => {
+    try {
+      while (__snapshotDirty) {
+        __snapshotDirty = false;
+        const store = globalThis.__STORE__;
+        const ordersSnap = JSON.stringify(store.orders || []);
+        const productsSnap = JSON.stringify(store.products || []);
+        await env.STORE_KV.put('orders', ordersSnap).catch(() => {});
+        await env.STORE_KV.put('products', productsSnap).catch(() => {});
+      }
+    } finally {
+      __snapshotRunning = false;
+    }
+  };
+  __snapshotChain = __snapshotChain.then(run, run);
+  if (ctx && typeof ctx.waitUntil === 'function') {
+    ctx.waitUntil(__snapshotChain);
+  }
+  return __snapshotChain;
+}
+
+async function listAllKVOrderKeys(kv) {
+  const keys = [];
+  let cursor;
+  do {
+    const res = await kv.list({ prefix: 'order:', cursor });
+    if (res && Array.isArray(res.keys)) {
+      for (const k of res.keys) keys.push(k.name);
+    }
+    cursor = res && !res.list_complete ? res.cursor : undefined;
+  } while (cursor);
+  return keys;
+}
+
+async function ensureStoreHydrated(env) {
   const store = globalThis.__STORE__;
   if (!Array.isArray(store.products)) {
     store.products = DEFAULT_PRODUCTS.map(p => ({ ...p }));
   }
-  if (env && env.STORE_KV) {
-    try {
-      const savedOrders = await env.STORE_KV.get('orders', 'json');
-      if (Array.isArray(savedOrders)) {
-        store.orders = savedOrders;
-      }
-      const savedCreds = await env.STORE_KV.get('admin_creds', 'json');
-      if (savedCreds && savedCreds.email) {
-        store.adminEmail = savedCreds.email;
-        if (savedCreds.password) store.adminPassword = savedCreds.password;
-        store.hasCustomCredentials = true;
-      }
-      const savedSettings = await env.STORE_KV.get('settings', 'json');
-      if (savedSettings && typeof savedSettings === 'object') {
-        Object.assign(store.settings, savedSettings);
-      }
-      const savedProducts = await env.STORE_KV.get('products', 'json');
-      if (Array.isArray(savedProducts) && savedProducts.length > 0) {
-        store.products = savedProducts;
-      }
-    } catch (e) {}
-  }
-  return store;
-}
-
-async function saveOrdersToKV(env, orders) {
-  if (env && env.STORE_KV) {
-    try {
-      await env.STORE_KV.put('orders', JSON.stringify(orders));
-    } catch (e) {}
-  }
+  if (store.__hydrated) return store;
+  return withStoreLock(async () => {
+    if (store.__hydrated) return store;
+    if (env && env.STORE_KV) {
+      try {
+        const [savedOrders, savedCreds, savedSettings, savedProducts, savedCustomers, savedMeta, savedCoupons, savedSessionSecret] = await Promise.all([
+          env.STORE_KV.get('orders', 'json').catch(() => null),
+          env.STORE_KV.get('admin_creds', 'json').catch(() => null),
+          env.STORE_KV.get('settings', 'json').catch(() => null),
+          env.STORE_KV.get('products', 'json').catch(() => null),
+          env.STORE_KV.get('customers', 'json').catch(() => null),
+          env.STORE_KV.get('customer_meta', 'json').catch(() => null),
+          env.STORE_KV.get('coupons', 'json').catch(() => null),
+          env.STORE_KV.get('system:session_secret', 'text').catch(() => null)
+        ]);
+        if (!(env && (env.SESSION_SECRET || env.ADMIN_RECOVERY_KEY))) {
+          if (savedSessionSecret && savedSessionSecret.length >= 16) {
+            globalThis.__RUNTIME_SESSION_SECRET = savedSessionSecret;
+          } else {
+            const freshSecret = globalThis.__RUNTIME_SESSION_SECRET || generateRandomSecret();
+            globalThis.__RUNTIME_SESSION_SECRET = freshSecret;
+            await env.STORE_KV.put('system:session_secret', freshSecret).catch(() => {});
+          }
+        }
+        const orderMap = new Map();
+        if (Array.isArray(savedOrders)) {
+          for (const o of savedOrders) {
+            if (o && o.orderId) orderMap.set(o.orderId, o);
+          }
+        } else {
+          for (const o of (store.orders || [])) {
+            if (o && o.orderId) orderMap.set(o.orderId, o);
+          }
+        }
+        try {
+          const orderKeys = await listAllKVOrderKeys(env.STORE_KV);
+          const missingKeys = orderKeys.filter(k => !orderMap.has(k.slice(6)));
+          if (missingKeys.length > 0) {
+            const loaded = await Promise.all(missingKeys.map(k => env.STORE_KV.get(k, 'json').catch(() => null)));
+            for (const o of loaded) {
+              if (o && o.orderId) orderMap.set(o.orderId, o);
+            }
+          }
+        } catch (e) {}
+        if (orderMap.size > 0 || Array.isArray(savedOrders)) {
+          store.orders = Array.from(orderMap.values()).sort((a, b) =>
+            new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+          );
+        }
+        if (savedCreds && savedCreds.email) {
+          store.adminEmail = savedCreds.email;
+          if (savedCreds.password) store.adminPassword = savedCreds.password;
+          store.hasCustomCredentials = true;
+        } else if (env && (env.ADMIN_EMAIL || env.ADMIN_PASSWORD)) {
+          if (env.ADMIN_EMAIL) store.adminEmail = String(env.ADMIN_EMAIL).trim();
+          if (env.ADMIN_PASSWORD) store.adminPassword = String(env.ADMIN_PASSWORD);
+        }
+        if (savedSettings && typeof savedSettings === 'object') {
+          Object.assign(store.settings, savedSettings);
+        }
+        if (Array.isArray(savedProducts) && savedProducts.length > 0) {
+          store.products = savedProducts;
+        }
+        if (Array.isArray(savedCustomers)) {
+          store.customers = savedCustomers;
+        }
+        if (savedMeta && typeof savedMeta === 'object') {
+          store.customerMeta = savedMeta;
+        }
+        if (Array.isArray(savedCoupons)) {
+          store.coupons = savedCoupons;
+        }
+      } catch (e) {}
+    }
+    store.__hydrated = true;
+    return store;
+  });
 }
 
 async function saveKV(env, key, value) {
@@ -1367,10 +1498,83 @@ async function saveKV(env, key, value) {
   }
 }
 
-async function handleBuiltInApi(request, url, env) {
+function normalizeZone(body) {
+  const raw = String((body && (body.deliveryZone || body.deliveryArea)) || '').trim().toLowerCase();
+  if (!raw) return 'inside_dhaka';
+  if (raw.includes('outside') || raw === '170') return 'outside_dhaka';
+  if (raw.includes('suburb') || raw === '120') return 'suburban';
+  return 'inside_dhaka';
+}
+
+function getDeliveryCharge(settings, zone, subtotal) {
+  const s = settings || {};
+  const inside = Number(s.insideDhakaCharge ?? s.deliveryInsideDhaka ?? 70);
+  const suburban = Number(s.suburbanCharge ?? 120);
+  const outside = Number(s.outsideDhakaCharge ?? s.deliveryOutsideDhaka ?? 170);
+  let charge = inside;
+  if (zone === 'suburban') charge = suburban;
+  else if (zone === 'outside_dhaka') charge = outside;
+  const freeMin = Number(s.freeDeliveryMin || 0);
+  if (freeMin > 0 && subtotal >= freeMin) {
+    charge = 0;
+  }
+  return charge;
+}
+
+function evaluateCoupon(codeRaw, subtotal, couponsList) {
+  const code = String(codeRaw || '').trim().toUpperCase();
+  if (!code) return { valid: false, message: 'কুপন কোড লিখুন (যেমন: NEW100, EID15, FREESHIP)' };
+  const list = Array.isArray(couponsList) && couponsList.length > 0 ? couponsList : DEFAULT_COUPONS;
+  const found = list.find(c => String(c.code || '').toUpperCase() === code && c.active !== false);
+  if (!found) {
+    return { valid: false, message: 'অকার্যকর কুপন কোড' };
+  }
+  const minOrder = Number(found.minOrder || 0);
+  if (minOrder > 0 && subtotal < minOrder) {
+    return {
+      valid: false,
+      message: `${code} কুপনের জন্য ন্যূনতম ৳${minOrder.toLocaleString('bn-BD')} টাকার পণ্য লাগবে।`
+    };
+  }
+  if (found.type === 'freeship') {
+    return {
+      valid: true,
+      code,
+      type: 'freeship',
+      value: 0,
+      minOrder,
+      maxDiscount: 0,
+      discountAmount: 0,
+      freeShipping: true,
+      message: `${code} কুপন সফলভাবে প্রয়োগ হয়েছে (ফ্রি ডেলিভারি)`
+    };
+  }
+  let discountAmount = 0;
+  const maxDiscount = Number(found.maxDiscount || (code === 'EID15' ? 300 : 0));
+  if (found.type === 'percent') {
+    discountAmount = Math.round(subtotal * (Number(found.value || 0) / 100));
+    if (maxDiscount > 0) discountAmount = Math.min(maxDiscount, discountAmount);
+  } else {
+    discountAmount = Number(found.value || 0);
+  }
+  discountAmount = Math.min(subtotal, Math.max(0, discountAmount));
+  return {
+    valid: true,
+    code,
+    type: found.type || 'fixed',
+    value: Number(found.value || 0),
+    minOrder,
+    maxDiscount,
+    discountAmount,
+    freeShipping: false,
+    message: `${code} কুপন সফলভাবে প্রয়োগ হয়েছে (৳${discountAmount} ছাড়)`
+  };
+}
+
+async function handleBuiltInApi(request, url, env, ctx) {
   const path = url.pathname;
   const method = request.method;
-  const store = await loadStoreFromKV(env);
+  const store = await ensureStoreHydrated(env);
 
   if (path === '/health' || path === '/api/health') {
     return jsonRes({ success: true, status: 'ok', mode: 'cloudflare-worker-integrated' }, 200, request);
@@ -1382,8 +1586,8 @@ async function handleBuiltInApi(request, url, env) {
   }
   if (path.startsWith('/api/products/') && method === 'GET') {
     const parts = path.split('/');
-    const id = parts[3] || parts.pop();
-    const prod = store.products.find(p => p.id === id);
+    const id = decodeURIComponent(parts[3] || parts.pop() || '');
+    const prod = store.products.find(p => p.id === id || p.sku === id);
     if (!prod) return jsonRes({ success: false, message: 'Product not found' }, 404, request);
     return jsonRes({ success: true, product: prod }, 200, request);
   }
@@ -1391,127 +1595,215 @@ async function handleBuiltInApi(request, url, env) {
   // Coupon
   if (path === '/api/cart/coupon' && method === 'POST') {
     const body = await request.json().catch(() => ({}));
-    const code = String(body.code || '').trim().toUpperCase();
-    const subtotal = Number(body.subtotal || 0);
-    if (code === 'NEW100') {
-      if (subtotal > 0 && subtotal < 800) {
-        return jsonRes({ success: false, message: 'NEW100 কুপনের জন্য ন্যূনতম ৳৮০০ টাকার পণ্য লাগবে।' }, 400, request);
-      }
-      return jsonRes({ success: true, code, discountAmount: 100, message: 'NEW100 কুপন সফলভাবে প্রয়োগ হয়েছে (৳১০০ ছাড়)' }, 200, request);
+    const subtotal = Number(body.subtotal ?? body.cartTotal ?? 0);
+    const result = evaluateCoupon(body.code, subtotal, store.coupons);
+    if (!result.valid) {
+      return jsonRes({ success: false, message: result.message }, 400, request);
     }
-    if (code === 'EID15') {
-      const disc = subtotal > 0 ? Math.min(300, Math.round(subtotal * 0.15)) : 150;
-      return jsonRes({ success: true, code, discountAmount: disc, message: `EID15 কুপন সফলভাবে প্রয়োগ হয়েছে (৳${disc} ছাড়)` }, 200, request);
-    }
-    if (code === 'FREESHIP') {
-      if (subtotal > 0 && subtotal < 1500) {
-        return jsonRes({ success: false, message: 'FREESHIP কুপনের জন্য ন্যূনতম ৳১,৫০০ টাকার পণ্য লাগবে।' }, 400, request);
-      }
-      return jsonRes({ success: true, code, discountAmount: 0, freeShipping: true, message: 'FREESHIP কুপন সফলভাবে প্রয়োগ হয়েছে (ফ্রি ডেলিভারি)' }, 200, request);
-    }
-    if (code === 'SAVE50') {
-      return jsonRes({ success: true, code, discountAmount: 50, message: 'SAVE50 কুপন সফলভাবে প্রয়োগ হয়েছে (৳৫০ ছাড়)' }, 200, request);
-    }
-    return jsonRes({ success: false, message: 'অকার্যকর কুপন কোড' }, 400, request);
+    return jsonRes({
+      success: true,
+      code: result.code,
+      type: result.type,
+      value: result.value,
+      minOrder: result.minOrder,
+      maxDiscount: result.maxDiscount,
+      discountAmount: result.discountAmount,
+      freeShipping: result.freeShipping,
+      message: result.message
+    }, 200, request);
   }
 
-  // Orders
+  // Orders (atomic lock + per-order KV key to prevent race conditions under 500-1000 concurrent orders)
   if (path === '/api/orders' && method === 'POST') {
     const body = await request.json().catch(() => ({}));
     const rawItems = Array.isArray(body.items) ? body.items : [];
     if (rawItems.length === 0) {
       return jsonRes({ success: false, message: 'অর্ডারে কোনো পণ্য নেই।' }, 400, request);
     }
-    const items = [];
-    for (const it of rawItems) {
-      const prod = it.id ? store.products.find(p => p.id === it.id) : null;
-      if (!prod) {
-        return jsonRes({ success: false, message: 'অবৈধ পণ্য পাওয়া গেছে।' }, 400, request);
+
+    const customer = await getCustomerFromRequest(request, env);
+    let createdOrder = null;
+    let errorRes = null;
+
+    await withStoreLock(async () => {
+      const items = [];
+      const pendingDeductions = new Map();
+      for (const it of rawItems) {
+        const prod = it.id ? store.products.find(p => p.id === it.id || p.sku === it.id) : null;
+        if (!prod) {
+          errorRes = jsonRes({ success: false, message: 'অবৈধ পণ্য পাওয়া গেছে।' }, 400, request);
+          return;
+        }
+        const qty = Math.max(1, Math.floor(Number(it.qty || it.quantity || 1)));
+        const alreadyRequested = pendingDeductions.get(prod.id) || 0;
+        if (prod.stock != null && Number(prod.stock) < (alreadyRequested + qty)) {
+          errorRes = jsonRes({ success: false, message: `${prod.title || prod.id} - এর পর্যাপ্ত স্টক নেই।` }, 400, request);
+          return;
+        }
+        pendingDeductions.set(prod.id, alreadyRequested + qty);
+
+        let unitPrice = Number(prod.price || 0);
+        if (it.variant && Array.isArray(prod.variantOptions)) {
+          const matchedVariant = prod.variantOptions.find(v => v.label === it.variant);
+          if (matchedVariant && matchedVariant.price != null) {
+            unitPrice = Number(matchedVariant.price);
+          }
+        }
+        items.push({
+          id: prod.id,
+          title: prod.title || prod.name,
+          variant: it.variant || (prod.variants && prod.variants[0]) || '',
+          price: unitPrice,
+          qty,
+          quantity: qty
+        });
       }
-      const qty = Math.max(1, Math.floor(Number(it.qty || it.quantity || 1)));
-      if (prod.stock != null && Number(prod.stock) < qty) {
-        return jsonRes({ success: false, message: `${prod.title || prod.id} - এর পর্যাপ্ত স্টক নেই।` }, 400, request);
-      }
-      let unitPrice = Number(prod.price || 0);
-      if (it.variant && Array.isArray(prod.variantOptions)) {
-        const matchedVariant = prod.variantOptions.find(v => v.label === it.variant);
-        if (matchedVariant && matchedVariant.price != null) {
-          unitPrice = Number(matchedVariant.price);
+
+      for (const [prodId, qty] of pendingDeductions.entries()) {
+        const prod = store.products.find(p => p.id === prodId);
+        if (prod && prod.stock != null) {
+          prod.stock = Math.max(0, Number(prod.stock) - qty);
         }
       }
-      items.push({
-        id: prod.id,
-        title: prod.title,
-        variant: it.variant || (prod.variants && prod.variants[0]) || '',
-        price: unitPrice,
-        qty,
-        quantity: qty
-      });
-    }
-    for (const it of items) {
-      const prod = store.products.find(p => p.id === it.id);
-      if (prod && prod.stock != null) {
-        prod.stock = Math.max(0, Number(prod.stock) - it.qty);
+
+      const calcSubtotal = items.reduce((sum, it) => sum + (it.price * it.qty), 0);
+      const zone = normalizeZone(body);
+      let deliveryCharge = getDeliveryCharge(store.settings, zone, calcSubtotal);
+
+      let couponDiscount = 0;
+      if (body.couponCode) {
+        const cRes = evaluateCoupon(body.couponCode, calcSubtotal, store.coupons);
+        if (cRes.valid) {
+          couponDiscount = cRes.discountAmount;
+          if (cRes.freeShipping) deliveryCharge = 0;
+        }
       }
-    }
-    const calcSubtotal = items.reduce((sum, it) => sum + (it.price * it.qty), 0);
-    const zone = body.deliveryZone || (body.deliveryArea === 'outside' ? 'outside_dhaka' : 'inside_dhaka');
-    let deliveryCharge = Number(store.settings.insideDhakaCharge ?? 70);
-    if (zone === 'suburban') deliveryCharge = Number(store.settings.suburbanCharge ?? 120);
-    else if (zone === 'outside_dhaka' || zone === 'outside') deliveryCharge = Number(store.settings.outsideDhakaCharge ?? 170);
 
-    const freeMin = Number(store.settings.freeDeliveryMin || 0);
-    if (freeMin > 0 && calcSubtotal >= freeMin) {
-      deliveryCharge = 0;
+      const paymentMethod = String(body.paymentMethod || 'cod').toLowerCase() === 'online' ? 'online' : 'cod';
+      const adjustedSubtotal = Math.max(0, calcSubtotal - couponDiscount);
+      const advanceEnabled = store.settings.enableAdvanceDiscount !== false;
+      const onlineDiscount = (paymentMethod === 'online' && advanceEnabled)
+        ? Math.round((adjustedSubtotal * 0.03) * 100) / 100
+        : 0;
+      const codFee = paymentMethod === 'cod' ? 10 : 0;
+      const totalDiscount = Math.round((couponDiscount + onlineDiscount) * 100) / 100;
+      const calcTotal = Math.max(0, Math.round((adjustedSubtotal - onlineDiscount + codFee + deliveryCharge) * 100) / 100);
+      const orderId = 'ORD-' + crypto.randomUUID().slice(0, 8).toUpperCase();
+
+      createdOrder = {
+        orderId,
+        customerId: customer ? customer.id : undefined,
+        customerName: (body.customer && body.customer.name) || body.customerName || body.name || 'Guest Customer',
+        phone: (body.customer && body.customer.phone) || body.phone || '',
+        email: (body.customer && body.customer.email) || body.email || (customer ? customer.email : ''),
+        address: (body.customer && body.customer.address) || body.address || '',
+        deliveryZone: zone,
+        paymentMethod,
+        transactionId: String(body.transactionId || body.trxId || '').trim(),
+        items,
+        subtotal: calcSubtotal,
+        deliveryCharge,
+        codFee,
+        couponDiscount,
+        onlineDiscount,
+        discount: totalDiscount,
+        total: calcTotal,
+        payableTotal: calcTotal,
+        status: 'Pending',
+        createdAt: new Date().toISOString()
+      };
+      store.orders.unshift(createdOrder);
+
+      // Write unique per-order key (no single-key KV contention!)
+      if (env && env.STORE_KV) {
+        await env.STORE_KV.put('order:' + orderId, JSON.stringify(createdOrder)).catch(() => {});
+      }
+      scheduleSnapshotSave(env, ctx);
+    });
+
+    if (errorRes) return errorRes;
+
+    // Optional live SSLCommerz session initiation when enabled and configured
+    let paymentSession = null;
+    if (createdOrder.paymentMethod === 'online' && store.settings.paymentGatewayMode === 'sslcommerz') {
+      try {
+        const integrations = await loadKV(env, 'integrations', {});
+        const storeId = (env && env.SSLCOMMERZ_STORE_ID) || integrations.sslcommerzStoreId || '';
+        const storePass = (env && env.SSLCOMMERZ_STORE_PASSWORD) || integrations.sslcommerzStorePass || '';
+        const isSandbox = (env && env.SSLCOMMERZ_IS_SANDBOX !== undefined) ? String(env.SSLCOMMERZ_IS_SANDBOX) !== 'false' : (integrations.sslcommerzSandbox !== false);
+        if (storeId && storePass) {
+          const base = isSandbox ? 'https://sandbox.sslcommerz.com' : 'https://securepay.sslcommerz.com';
+          const origin = new URL(request.url).origin;
+          const form = new URLSearchParams({
+            store_id: storeId,
+            store_passwd: storePass,
+            total_amount: String(createdOrder.payableTotal),
+            currency: 'BDT',
+            tran_id: createdOrder.orderId,
+            success_url: origin + '/?payment=success&order=' + encodeURIComponent(createdOrder.orderId),
+            fail_url: origin + '/?payment=fail&order=' + encodeURIComponent(createdOrder.orderId),
+            cancel_url: origin + '/?payment=cancel&order=' + encodeURIComponent(createdOrder.orderId),
+            cus_name: createdOrder.customerName || 'Customer',
+            cus_email: createdOrder.email || 'customer@organicstore.bd',
+            cus_add1: createdOrder.address || 'Dhaka',
+            cus_city: 'Dhaka',
+            cus_country: 'Bangladesh',
+            cus_phone: createdOrder.phone || '01700000000',
+            shipping_method: 'Courier',
+            product_name: 'Organic Store Order',
+            product_category: 'Organic Foods',
+            product_profile: 'general'
+          });
+          const sslRes = await fetch(base + '/gwprocess/v4/api.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: form.toString()
+          });
+          const sslData = await sslRes.json().catch(() => null);
+          if (sslData && sslData.GatewayPageURL) {
+            paymentSession = { GatewayPageURL: sslData.GatewayPageURL, sessionkey: sslData.sessionkey || '' };
+          }
+        }
+      } catch (e) {}
     }
 
-    const couponCode = String(body.couponCode || '').trim().toUpperCase();
-    let discount = 0;
-    if (couponCode === 'NEW100' && calcSubtotal >= 800) {
-      discount = 100;
-    } else if (couponCode === 'EID15') {
-      discount = Math.min(300, Math.round(calcSubtotal * 0.15));
-    } else if (couponCode === 'FREESHIP' && calcSubtotal >= 1500) {
-      deliveryCharge = 0;
-    } else if (couponCode === 'SAVE50') {
-      discount = 50;
-    }
-
-    const paymentMethod = body.paymentMethod || 'cod';
-    const codFee = paymentMethod === 'cod' ? 10 : 0;
-    const calcTotal = Math.max(0, calcSubtotal + deliveryCharge + codFee - discount);
-    const orderId = 'ORD-' + crypto.randomUUID().slice(0, 8).toUpperCase();
-    const customer = await getCustomerFromRequest(request, env);
-    const newOrder = {
-      orderId,
-      customerId: customer ? customer.id : undefined,
-      customerName: (body.customer && body.customer.name) || body.customerName || body.name || 'Guest Customer',
-      phone: (body.customer && body.customer.phone) || body.phone || '',
-      email: (body.customer && body.customer.email) || body.email || (customer ? customer.email : ''),
-      address: (body.customer && body.customer.address) || body.address || '',
-      deliveryZone: zone,
-      paymentMethod,
-      items,
-      subtotal: calcSubtotal,
-      deliveryCharge,
-      codFee,
-      discount,
-      total: calcTotal,
-      payableTotal: calcTotal,
-      status: 'Pending',
-      createdAt: new Date().toISOString()
-    };
-    store.orders.unshift(newOrder);
-    await saveOrdersToKV(env, store.orders);
-    await saveKV(env, 'products', store.products);
     return jsonRes({
       success: true,
-      orderId,
-      payableTotal: calcTotal,
-      totalPayable: calcTotal,
-      order: newOrder,
+      orderId: createdOrder.orderId,
+      paymentMethod: createdOrder.paymentMethod,
+      payableTotal: createdOrder.payableTotal,
+      totalPayable: createdOrder.payableTotal,
+      paymentSession,
+      order: createdOrder,
       message: 'আপনার অর্ডারটি সফলভাবে সম্পন্ন হয়েছে!'
     }, 201, request);
+  }
+
+  // Save Customer Transaction ID (WhatsApp bKash/Nagad/Rocket verification)
+  if (path.startsWith('/api/orders/') && path.endsWith('/trx') && method === 'POST') {
+    const orderId = decodeURIComponent(path.split('/')[3] || '');
+    const body = await request.json().catch(() => ({}));
+    const trxId = String(body.transactionId || body.trxId || '').trim();
+    if (!trxId || trxId.length < 4) {
+      return jsonRes({ success: false, message: 'সঠিক Transaction ID দিন।' }, 400, request);
+    }
+    let updatedOrder = null;
+    await withStoreLock(async () => {
+      const order = store.orders.find(o => o.orderId === orderId || o.id === orderId);
+      if (order) {
+        order.transactionId = trxId;
+        order.trxSubmittedAt = new Date().toISOString();
+        updatedOrder = order;
+        if (env && env.STORE_KV) {
+          await env.STORE_KV.put('order:' + order.orderId, JSON.stringify(order)).catch(() => {});
+        }
+        scheduleSnapshotSave(env, ctx);
+      }
+    });
+    if (!updatedOrder) {
+      return jsonRes({ success: false, message: 'অর্ডারটি খুঁজে পাওয়া যায়নি।' }, 404, request);
+    }
+    return jsonRes({ success: true, orderId: updatedOrder.orderId, transactionId: updatedOrder.transactionId }, 200, request);
   }
 
   if (path === '/api/orders/my' && method === 'GET') {
@@ -1529,8 +1821,11 @@ async function handleBuiltInApi(request, url, env) {
 
   if (path.startsWith('/api/orders/track/') && method === 'GET') {
     const parts = path.split('/');
-    const id = parts[4] || parts.pop();
-    const order = store.orders.find(o => o.orderId === id);
+    const id = decodeURIComponent(parts[4] || parts.pop() || '');
+    let order = store.orders.find(o => o.orderId === id);
+    if (!order && env && env.STORE_KV) {
+      order = await env.STORE_KV.get('order:' + id, 'json').catch(() => null);
+    }
     if (!order) return jsonRes({ success: false, message: 'অর্ডারটি খুঁজে পাওয়া যায়নি।' }, 404, request);
     const queryPhone = String(url.searchParams.get('phone') || '').trim();
     const isAdmin = await isAdminAuthenticated(request, env);
@@ -1539,7 +1834,8 @@ async function handleBuiltInApi(request, url, env) {
       const sanitized = {
         ...order,
         phone: maskPhone(order.phone),
-        address: '***'
+        address: '***',
+        email: undefined
       };
       return jsonRes({ success: true, order: sanitized }, 200, request);
     }
@@ -1547,24 +1843,14 @@ async function handleBuiltInApi(request, url, env) {
   }
 
   // Admin Auth
-  
-  if ((path.startsWith('/api/admin/products/') || path.startsWith('/api/products/')) && method === 'DELETE') {
-    if (!(await isAdminAuthenticated(request, env))) return jsonRes({ ok: false, success: false, message: 'Unauthorized' }, 401, request);
-    const pid = decodeURIComponent(path.split('/').pop() || '');
-    const before = (store.products || []).length;
-    store.products = (store.products || []).filter(p => String(p.id) !== pid && String(p.sku) !== pid && String(p.name) !== pid && String(p.title) !== pid);
-    if (env && env.STORE_KV) {
-      try { await env.STORE_KV.put('products', JSON.stringify(store.products)); } catch (e) {}
-    }
-    return jsonRes({ ok: true, success: true, removed: before - store.products.length, message: 'পণ্যটি সফলভাবে মুছে ফেলা হয়েছে!' }, 200, request);
-  }
-
   if (path === '/api/admin/auth-status' && method === 'GET') {
     const authenticated = await isAdminAuthenticated(request, env);
     const resData = {
       success: true,
       authenticated,
-      hasCustomCredentials: Boolean(store.hasCustomCredentials)
+      configured: true,
+      hasCustomCredentials: Boolean(store.hasCustomCredentials),
+      usingDefaultCredentials: !store.hasCustomCredentials && !(env && env.ADMIN_PASSWORD)
     };
     if (authenticated) {
       resData.email = store.adminEmail;
@@ -1618,7 +1904,7 @@ async function handleBuiltInApi(request, url, env) {
         { success: true, user: { email: store.adminEmail, name: 'Admin' }, message: 'লগইন সফল হয়েছে', email: store.adminEmail },
         200,
         request,
-        { 'Set-Cookie': `admin_session=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=86400` }
+        { 'Set-Cookie': buildCookieHeader(request, 'admin_session', token, 86400) }
       );
     }
     rec.count = (rec.count || 0) + 1;
@@ -1650,7 +1936,7 @@ async function handleBuiltInApi(request, url, env) {
       { success: true, message: 'অ্যাডমিন ক্রেডেনশিয়াল সেট হয়েছে', email: store.adminEmail },
       200,
       request,
-      { 'Set-Cookie': `admin_session=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=86400` }
+      { 'Set-Cookie': buildCookieHeader(request, 'admin_session', token, 86400) }
     );
   }
 
@@ -1663,16 +1949,18 @@ async function handleBuiltInApi(request, url, env) {
     if (currentPassword !== store.adminPassword) {
       return jsonRes({ success: false, message: 'বর্তমান পাসওয়ার্ড সঠিক নয়।' }, 403, request);
     }
-    if (body.email) store.adminEmail = String(body.email).trim();
-    if (body.password) store.adminPassword = String(body.password);
+    const nextEmail = String(body.newEmail || body.email || '').trim();
+    const nextPass = String(body.newPassword || body.password || '').trim();
+    if (nextEmail) store.adminEmail = nextEmail;
+    if (nextPass) store.adminPassword = nextPass;
     store.hasCustomCredentials = true;
     await saveKV(env, 'admin_creds', { email: store.adminEmail, password: store.adminPassword });
     const token = await signToken({ role: 'admin', email: store.adminEmail, exp: Date.now() + 86400 * 1000 }, getSessionSecret(env));
     return jsonRes(
-      { success: true, message: 'অ্যাডমিন ক্রেডেনশিয়াল আপডেট হয়েছে', email: store.adminEmail },
+      { success: true, message: 'অ্যাডমিন ক্রেডেনশিয়াল আপডেট হয়েছে', email: store.adminEmail, newEmail: store.adminEmail },
       200,
       request,
-      { 'Set-Cookie': `admin_session=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=86400` }
+      { 'Set-Cookie': buildCookieHeader(request, 'admin_session', token, 86400) }
     );
   }
 
@@ -1681,60 +1969,46 @@ async function handleBuiltInApi(request, url, env) {
       { success: true, message: 'লগআউট সফল হয়েছে' },
       200,
       request,
-      { 'Set-Cookie': 'admin_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0' }
+      { 'Set-Cookie': buildCookieHeader(request, 'admin_session', '', 0) }
     );
   }
 
-  // Admin Overview & Orders
-  
-  if ((path === '/api/products' || path === '/api/admin/products') && method === 'POST') {
-    if (!(await isAdminAuthenticated(request, env))) return jsonRes({ ok: false, success: false, message: 'Unauthorized' }, 401, request);
-    const body = await request.json().catch(() => ({}));
-    const newProd = {
-      id: body.id || ('PROD-' + Date.now().toString(36).toUpperCase()),
-      sku: body.sku || ('SKU-' + Math.floor(1000 + Math.random() * 9000)),
-      name: String(body.name || body.title || 'New Organic Product').trim(),
-      title: String(body.title || body.name || 'New Organic Product').trim(),
-      category: String(body.category || 'honey').trim(),
-      price: Number(body.price || body.sellingPrice || 0),
-      costPrice: Number(body.costPrice || 0),
-      stock: Number(body.stock || body.initialStock || 25),
-      lowStockThreshold: Number(body.lowStockThreshold || 5),
-      origin: String(body.origin || 'বাংলাদেশ').trim(),
-      purityNote: String(body.purityNote || '').trim(),
-      image: String(body.image || 'https://via.placeholder.com/300').trim()
-    };
-    store.products = store.products || [];
-    store.products.unshift(newProd);
-    if (env && env.STORE_KV) {
-      try { await env.STORE_KV.put('products', JSON.stringify(store.products)); } catch (e) {}
-    }
-    return jsonRes({ ok: true, success: true, product: newProd, message: 'নতুন পণ্য সফলভাবে যোগ করা হয়েছে!' }, 201, request);
-  }
-
+  // Admin Overview
   if (path === '/api/admin/overview' && method === 'GET') {
     if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
     const totalRevenue = store.orders.reduce((sum, o) => sum + Number(o.total || 0), 0);
     const pendingOrders = store.orders.filter(o => o.status === 'Pending').length;
     const deliveredOrders = store.orders.filter(o => o.status === 'Delivered').length;
     const customerMap = new Map();
+    const metaMap = store.customerMeta || {};
     for (const o of store.orders) {
       const key = o.phone || o.customerName || o.orderId;
       if (!customerMap.has(key)) {
+        const meta = metaMap[o.phone] || metaMap[key] || {};
         customerMap.set(key, {
+          id: o.customerId || ('CUST-' + String(key).replace(/[^A-Za-z0-9]/g, '').slice(-6)),
           name: o.customerName || 'Guest',
           phone: o.phone || '',
+          email: o.email || '',
           addressDetail: o.address || '',
           orders: 0,
-          totalSpent: 0
+          totalSpent: 0,
+          lastOrder: o.orderId || '',
+          lastOrderStatus: o.status || 'Pending',
+          status: meta.tag || 'Regular',
+          notes: meta.notes || '',
+          pastOrders: []
         });
       }
       const c = customerMap.get(key);
       c.orders += 1;
       c.totalSpent += Number(o.total || 0);
+      if (o.email && !c.email) c.email = o.email;
+      c.pastOrders.push(o.orderId);
     }
     return jsonRes({
       success: true,
+      usingDefaultCredentials: !store.hasCustomCredentials && !(env && env.ADMIN_PASSWORD),
       totalRevenue,
       todaySales: totalRevenue,
       stats: {
@@ -1751,22 +2025,74 @@ async function handleBuiltInApi(request, url, env) {
     }, 200, request);
   }
 
+  // Admin Customer Meta (Notes & Tags)
+  if (path === '/api/admin/customers/meta' && method === 'POST') {
+    if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
+    const body = await request.json().catch(() => ({}));
+    const phone = String(body.phone || '').trim();
+    if (!phone) return jsonRes({ success: false, message: 'Phone required' }, 400, request);
+    store.customerMeta = store.customerMeta || {};
+    store.customerMeta[phone] = {
+      tag: String(body.tag || 'Regular').trim(),
+      notes: String(body.notes || '').trim(),
+      updatedAt: new Date().toISOString()
+    };
+    await saveKV(env, 'customer_meta', store.customerMeta);
+    return jsonRes({ success: true, meta: store.customerMeta[phone] }, 200, request);
+  }
+
+  // Admin Order Status & Invoice Update
   if (path.startsWith('/api/admin/orders/') && (method === 'PATCH' || method === 'POST' || method === 'PUT')) {
     if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
     const parts = path.split('/');
-    const id = parts[4] || parts.pop();
+    const id = decodeURIComponent(parts[4] || parts.pop() || '');
     const body = await request.json().catch(() => ({}));
-    const order = store.orders.find(o => o.orderId === id);
-    if (!order) return jsonRes({ success: false, message: 'Order not found' }, 404, request);
-    if (body.status) {
-      const allowedStatuses = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
-      if (!allowedStatuses.includes(body.status)) {
-        return jsonRes({ success: false, message: 'Invalid order status' }, 400, request);
+    let updatedOrder = null;
+    let errStatus = null;
+
+    await withStoreLock(async () => {
+      const order = store.orders.find(o => o.orderId === id || o.id === id);
+      if (!order) {
+        errStatus = jsonRes({ success: false, message: 'Order not found' }, 404, request);
+        return;
       }
-      order.status = body.status;
-    }
-    await saveOrdersToKV(env, store.orders);
-    return jsonRes({ success: true, order }, 200, request);
+      if (body.status) {
+        const allowedStatuses = ['Pending', 'Confirmed', 'Processing', 'Shipped', 'In Transit', 'Delivered', 'Cancelled'];
+        if (!allowedStatuses.includes(body.status)) {
+          errStatus = jsonRes({ success: false, message: 'Invalid order status' }, 400, request);
+          return;
+        }
+        order.status = body.status === 'In Transit' ? 'Shipped' : body.status;
+      }
+      if (body.customerName !== undefined) order.customerName = String(body.customerName).trim();
+      if (body.phone !== undefined) order.phone = String(body.phone).trim();
+      if (body.address !== undefined) order.address = String(body.address).trim();
+      if (body.shipping !== undefined) order.deliveryCharge = Number(body.shipping);
+      if (body.deliveryCharge !== undefined) order.deliveryCharge = Number(body.deliveryCharge);
+      if (body.subtotal !== undefined) order.subtotal = Number(body.subtotal);
+      if (body.discount !== undefined) order.discount = Number(body.discount);
+      if (body.total !== undefined) {
+        order.total = Number(body.total);
+        order.payableTotal = Number(body.total);
+      }
+      if (Array.isArray(body.itemsList)) {
+        order.items = body.itemsList.map(it => ({
+          id: it.id || '',
+          title: it.name || it.title || 'Item',
+          price: Number(it.rate || it.price || 0),
+          qty: Number(it.qty || 1),
+          quantity: Number(it.qty || 1)
+        }));
+      }
+      updatedOrder = order;
+      if (env && env.STORE_KV) {
+        await env.STORE_KV.put('order:' + order.orderId, JSON.stringify(order)).catch(() => {});
+      }
+      scheduleSnapshotSave(env, ctx);
+    });
+
+    if (errStatus) return errStatus;
+    return jsonRes({ success: true, order: updatedOrder }, 200, request);
   }
 
   if (path === '/api/storefront/config' && method === 'GET') {
@@ -1782,7 +2108,18 @@ async function handleBuiltInApi(request, url, env) {
       address: 'গুলশান-১, ঢাকা ১২১২, বাংলাদেশ',
       heroSlides: []
     });
-    return jsonRes({ success: true, config: cfg }, 200, request);
+    const s = store.settings || {};
+    const storeSettings = {
+      insideDhakaCharge: Number(s.insideDhakaCharge ?? s.deliveryInsideDhaka ?? 70),
+      suburbanCharge: Number(s.suburbanCharge ?? 120),
+      outsideDhakaCharge: Number(s.outsideDhakaCharge ?? s.deliveryOutsideDhaka ?? 170),
+      freeDeliveryMin: Number(s.freeDeliveryMin || 0),
+      enableCOD: s.enableCOD !== false,
+      enableAdvanceDiscount: s.enableAdvanceDiscount !== false,
+      supportWhatsapp: String(s.supportWhatsapp || '8801613295859').trim(),
+      paymentGatewayMode: String(s.paymentGatewayMode || 'whatsapp_manual').trim()
+    };
+    return jsonRes({ success: true, config: { ...cfg, storeSettings }, storeSettings }, 200, request);
   }
 
   if (path === '/api/admin/storefront/config' && (method === 'GET' || method === 'POST' || method === 'PUT')) {
@@ -1800,12 +2137,7 @@ async function handleBuiltInApi(request, url, env) {
 
   if (path === '/api/admin/coupons' && (method === 'GET' || method === 'POST' || method === 'DELETE')) {
     if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
-    const defaultCoupons = [
-      { code: 'NEW100', type: 'fixed', value: 100, minOrder: 500, active: true },
-      { code: 'EID15', type: 'percent', value: 15, minOrder: 1000, active: true },
-      { code: 'FREESHIP', type: 'freeship', value: 0, minOrder: 800, active: true }
-    ];
-    let coupons = await loadKV(env, 'coupons', defaultCoupons);
+    let coupons = Array.isArray(store.coupons) ? store.coupons : await loadKV(env, 'coupons', DEFAULT_COUPONS.map(c => ({ ...c })));
     if (method === 'POST') {
       const body = await request.json().catch(() => ({}));
       const code = String(body.code || '').trim().toUpperCase();
@@ -1818,10 +2150,12 @@ async function handleBuiltInApi(request, url, env) {
         minOrder: Number(body.minOrder || 0),
         active: body.active !== false
       });
+      store.coupons = coupons;
       await saveKV(env, 'coupons', coupons);
     } else if (method === 'DELETE') {
       const code = String(url.searchParams.get('code') || '').trim().toUpperCase();
       coupons = coupons.filter(c => c.code !== code);
+      store.coupons = coupons;
       await saveKV(env, 'coupons', coupons);
     }
     return jsonRes({ success: true, coupons }, 200, request);
@@ -1830,10 +2164,12 @@ async function handleBuiltInApi(request, url, env) {
   if (path === '/api/admin/backup' && method === 'GET') {
     if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
     let storefrontConfig = {};
-    let coupons = [];
+    let coupons = store.coupons || [];
     if (env && env.STORE_KV) {
       try { storefrontConfig = (await env.STORE_KV.get('storefront_config', 'json')) || {}; } catch (e) {}
-      try { coupons = (await env.STORE_KV.get('coupons', 'json')) || []; } catch (e) {}
+      if (!coupons.length) {
+        try { coupons = (await env.STORE_KV.get('coupons', 'json')) || []; } catch (e) {}
+      }
     }
     return jsonRes({
       success: true,
@@ -1843,7 +2179,8 @@ async function handleBuiltInApi(request, url, env) {
         orders: store.orders || [],
         settings: store.settings || {},
         storefront_config: storefrontConfig,
-        coupons
+        coupons,
+        customer_meta: store.customerMeta || {}
       }
     }, 200, request);
   }
@@ -1852,29 +2189,97 @@ async function handleBuiltInApi(request, url, env) {
     if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
     const body = await request.json().catch(() => ({}));
     const d = body.data || body;
-    if (Array.isArray(d.products)) { store.products = d.products; await saveKV(env, 'products', store.products); }
-    if (Array.isArray(d.orders)) { store.orders = d.orders; await saveOrdersToKV(env, store.orders); }
-    if (d.settings && typeof d.settings === 'object') { store.settings = d.settings; await saveKV(env, 'settings', store.settings); }
-    if (d.storefront_config && typeof d.storefront_config === 'object') { await saveKV(env, 'storefront_config', d.storefront_config); }
-    if (Array.isArray(d.coupons)) { await saveKV(env, 'coupons', d.coupons); }
+    await withStoreLock(async () => {
+      if (Array.isArray(d.products)) {
+        store.products = d.products;
+        await saveKV(env, 'products', store.products);
+      }
+      if (Array.isArray(d.orders)) {
+        if (env && env.STORE_KV) {
+          const oldKeys = await listAllKVOrderKeys(env.STORE_KV);
+          await Promise.all(oldKeys.map(k => env.STORE_KV.delete(k).catch(() => {})));
+          await Promise.all(d.orders.filter(o => o && o.orderId).map(o => env.STORE_KV.put('order:' + o.orderId, JSON.stringify(o)).catch(() => {})));
+        }
+        store.orders = d.orders;
+        await saveKV(env, 'orders', store.orders);
+      }
+      if (d.settings && typeof d.settings === 'object') {
+        store.settings = d.settings;
+        await saveKV(env, 'settings', store.settings);
+      }
+      if (d.storefront_config && typeof d.storefront_config === 'object') {
+        await saveKV(env, 'storefront_config', d.storefront_config);
+      }
+      if (Array.isArray(d.coupons)) {
+        store.coupons = d.coupons;
+        await saveKV(env, 'coupons', d.coupons);
+      }
+      if (d.customer_meta && typeof d.customer_meta === 'object') {
+        store.customerMeta = d.customer_meta;
+        await saveKV(env, 'customer_meta', d.customer_meta);
+      }
+    });
     return jsonRes({ success: true, message: 'Backup restored successfully' }, 200, request);
   }
 
   if (path === '/api/courier/book' && method === 'POST') {
     if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
     const body = await request.json().catch(() => ({}));
-    const orderId = String(body.orderId || body.id || '').trim();
+    const orderId = String(body.orderId || body.id || body.orderNumber || '').trim();
     const carrier = String(body.carrier || body.courier || 'Steadfast').trim();
-    const trackingId = 'SF-' + Math.floor(100000 + Math.random() * 900000);
-    const order = store.orders.find(o => o.id === orderId || o.orderId === orderId);
-    if (order) {
-      order.carrier = carrier;
-      order.trackingId = trackingId;
-      order.consignmentId = trackingId;
-      order.status = 'In Transit';
-      await saveOrdersToKV(env, store.orders);
+    let trackingId = 'SF-' + Math.floor(100000 + Math.random() * 900000);
+    let courierMode = 'simulation';
+
+    const integrations = await loadKV(env, 'integrations', {});
+    const sfKey = (env && env.STEADFAST_API_KEY) || integrations.steadfastApiKey || '';
+    const sfSecret = (env && env.STEADFAST_SECRET_KEY) || integrations.steadfastSecretKey || '';
+    const targetOrder = store.orders.find(o => o.id === orderId || o.orderId === orderId);
+
+    if (carrier.toLowerCase().includes('steadfast') && sfKey && sfSecret && targetOrder) {
+      try {
+        const isOnline = String(targetOrder.paymentMethod || '').toLowerCase() === 'online';
+        const sfRes = await fetch('https://portal.packzy.com/api/v1/create_order', {
+          method: 'POST',
+          headers: {
+            'Api-Key': sfKey,
+            'Secret-Key': sfSecret,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            invoice: targetOrder.orderId,
+            recipient_name: body.customerName || targetOrder.customerName || 'Customer',
+            recipient_phone: body.phone || targetOrder.phone || '',
+            recipient_address: body.address || targetOrder.address || 'Dhaka',
+            cod_amount: body.codAmount !== undefined ? Number(body.codAmount) : (isOnline ? 0 : Number(targetOrder.total || 0)),
+            note: body.remarks || 'Bangladesh Organic Store Order'
+          })
+        });
+        const sfData = await sfRes.json().catch(() => null);
+        if (sfData && sfData.status === 200 && sfData.consignment && sfData.consignment.tracking_code) {
+          trackingId = String(sfData.consignment.tracking_code);
+          courierMode = 'live';
+        }
+      } catch (e) {}
     }
-    return jsonRes({ success: true, trackingId, consignmentId: trackingId, carrier, order }, 200, request);
+
+    let updatedOrder = null;
+    await withStoreLock(async () => {
+      const order = store.orders.find(o => o.id === orderId || o.orderId === orderId);
+      if (order) {
+        order.carrier = carrier;
+        order.trackingId = trackingId;
+        order.consignmentId = trackingId;
+        order.tracking = trackingId;
+        order.courierMode = courierMode;
+        order.status = 'Shipped';
+        updatedOrder = order;
+        if (env && env.STORE_KV) {
+          await env.STORE_KV.put('order:' + order.orderId, JSON.stringify(order)).catch(() => {});
+        }
+        scheduleSnapshotSave(env, ctx);
+      }
+    });
+    return jsonRes({ success: true, trackingId, trackingCode: trackingId, consignmentId: trackingId, carrier, courierMode, order: updatedOrder }, 200, request);
   }
 
   if (path === '/api/admin/integrations' && (method === 'GET' || method === 'PUT' || method === 'POST')) {
@@ -1882,18 +2287,45 @@ async function handleBuiltInApi(request, url, env) {
     if (method !== 'GET') {
       const body = await request.json().catch(() => ({}));
       const prev = await loadKV(env, 'integrations', {});
-      const updated = Object.assign({}, prev, body);
+      const updated = Object.assign({}, prev);
+      for (const k of ['steadfastApiKey', 'steadfastSecretKey', 'sslcommerzStoreId', 'sslcommerzStorePass']) {
+        if (body[k] !== undefined && String(body[k]).trim() !== '') {
+          updated[k] = String(body[k]).trim();
+        }
+      }
+      if (body.sslcommerzSandbox !== undefined) updated.sslcommerzSandbox = Boolean(body.sslcommerzSandbox);
       await saveKV(env, 'integrations', updated);
-      return jsonRes({ success: true, integrations: updated }, 200, request);
+      return jsonRes({
+        success: true,
+        integrations: {
+          hasSteadfastKeys: Boolean(updated.steadfastApiKey && updated.steadfastSecretKey),
+          hasSslCredentials: Boolean(updated.sslcommerzStoreId && updated.sslcommerzStorePass),
+          sslcommerzSandbox: updated.sslcommerzSandbox !== false
+        }
+      }, 200, request);
     }
     const integrations = await loadKV(env, 'integrations', {});
-    return jsonRes({ success: true, integrations }, 200, request);
+    return jsonRes({
+      success: true,
+      integrations: {
+        hasSteadfastKeys: Boolean(((env && env.STEADFAST_API_KEY && env.STEADFAST_SECRET_KEY) || (integrations.steadfastApiKey && integrations.steadfastSecretKey))),
+        hasSslCredentials: Boolean(((env && env.SSLCOMMERZ_STORE_ID && env.SSLCOMMERZ_STORE_PASSWORD) || (integrations.sslcommerzStoreId && integrations.sslcommerzStorePass))),
+        sslcommerzSandbox: integrations.sslcommerzSandbox !== false
+      }
+    }, 200, request);
   }
 
   if (path === '/api/admin/hard-reset' && method === 'POST') {
     if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
-    store.orders = [];
-    await saveOrdersToKV(env, []);
+    await withStoreLock(async () => {
+      await __snapshotChain.catch(() => {});
+      store.orders = [];
+      if (env && env.STORE_KV) {
+        const orderKeys = await listAllKVOrderKeys(env.STORE_KV);
+        await Promise.all(orderKeys.map(k => env.STORE_KV.delete(k).catch(() => {})));
+        await env.STORE_KV.put('orders', '[]').catch(() => {});
+      }
+    });
     return jsonRes({ success: true, message: 'All test orders and sales data cleared' }, 200, request);
   }
 
@@ -1902,28 +2334,34 @@ async function handleBuiltInApi(request, url, env) {
     if (method !== 'GET') {
       const body = await request.json().catch(() => ({}));
       Object.assign(store.settings, body);
+      if (body.deliveryInsideDhaka !== undefined) store.settings.insideDhakaCharge = Number(body.deliveryInsideDhaka);
+      if (body.insideDhakaCharge !== undefined) store.settings.deliveryInsideDhaka = Number(body.insideDhakaCharge);
+      if (body.deliveryOutsideDhaka !== undefined) store.settings.outsideDhakaCharge = Number(body.deliveryOutsideDhaka);
+      if (body.outsideDhakaCharge !== undefined) store.settings.deliveryOutsideDhaka = Number(body.outsideDhakaCharge);
       await saveKV(env, 'settings', store.settings);
     }
     return jsonRes({ success: true, settings: store.settings }, 200, request);
   }
 
-  // Admin Product CRUD
-  
+  // Admin Product CRUD (single clean handlers)
   if (path.startsWith('/api/products/') && path.endsWith('/stock') && method === 'PATCH') {
     if (!(await isAdminAuthenticated(request, env))) return jsonRes({ ok: false, success: false, message: 'Unauthorized' }, 401, request);
     const prodId = decodeURIComponent(path.split('/')[3] || '');
     const body = await request.json().catch(() => ({}));
-    const prod = (store.products || []).find(p => p.id === prodId || p.sku === prodId);
-    if (!prod) return jsonRes({ ok: false, success: false, message: 'Product not found' }, 404, request);
-    if (typeof body.delta === 'number') {
-      prod.stock = Math.max(0, Number(prod.stock || 0) + body.delta);
-    } else if (body.stock !== undefined) {
-      prod.stock = Math.max(0, Number(body.stock));
-    }
-    if (env && env.STORE_KV) {
-      await env.STORE_KV.put('products', JSON.stringify(store.products));
-    }
-    return jsonRes({ ok: true, success: true, stock: prod.stock, product: prod, message: 'OK' }, 200, request);
+    let foundProd = null;
+    await withStoreLock(async () => {
+      const prod = (store.products || []).find(p => p.id === prodId || p.sku === prodId);
+      if (!prod) return;
+      if (typeof body.delta === 'number') {
+        prod.stock = Math.max(0, Number(prod.stock || 0) + body.delta);
+      } else if (body.stock !== undefined) {
+        prod.stock = Math.max(0, Number(body.stock));
+      }
+      foundProd = prod;
+      await saveKV(env, 'products', store.products);
+    });
+    if (!foundProd) return jsonRes({ ok: false, success: false, message: 'Product not found' }, 404, request);
+    return jsonRes({ ok: true, success: true, stock: foundProd.stock, product: foundProd, message: 'OK' }, 200, request);
   }
 
   if ((path === '/api/admin/products' || path === '/api/products') && method === 'POST') {
@@ -1933,103 +2371,122 @@ async function handleBuiltInApi(request, url, env) {
     if (store.products.some(p => p.id === id)) {
       return jsonRes({ success: false, message: 'Product ID already exists' }, 409, request);
     }
-    const newProd = { ...body, id, price: Number(body.price || 0), stock: Number(body.stock ?? 0) };
-    store.products.push(newProd);
-    await saveKV(env, 'products', store.products);
-    return jsonRes({ success: true, product: newProd }, 201, request);
+    const imgPath = String(body.img || body.image || 'images/honey.jpg').trim();
+    const price = Number(body.price || body.sellingPrice || 0);
+    const newProd = {
+      ...body,
+      id,
+      sku: body.sku || ('SKU-' + Math.floor(1000 + Math.random() * 9000)),
+      title: String(body.title || body.name || 'New Organic Product').trim(),
+      name: String(body.name || body.title || 'New Organic Product').trim(),
+      category: String(body.category || body.cat || 'honey').trim(),
+      cat: String(body.cat || body.category || 'honey').trim(),
+      price,
+      originalPrice: Number(body.originalPrice || Math.round(price * 1.15)),
+      costPrice: Number(body.costPrice || Math.round(price * 0.7)),
+      stock: Number(body.stock ?? body.initialStock ?? 25),
+      threshold: Number(body.threshold || body.lowStockThreshold || 5),
+      img: imgPath,
+      images: Array.isArray(body.images) && body.images.length ? body.images : [imgPath],
+      gallery: Array.isArray(body.gallery) && body.gallery.length ? body.gallery : [imgPath],
+      variants: Array.isArray(body.variants) && body.variants.length ? body.variants : [`স্ট্যান্ডার্ড (৳${price})`],
+      rating: body.rating || '★★★★★',
+      reviewCount: Number(body.reviewCount || 0)
+    };
+    await withStoreLock(async () => {
+      store.products.unshift(newProd);
+      await saveKV(env, 'products', store.products);
+    });
+    return jsonRes({ success: true, product: newProd, message: 'নতুন পণ্য সফলভাবে যোগ করা হয়েছে!' }, 201, request);
   }
 
   if ((path.startsWith('/api/admin/products/') || path.startsWith('/api/products/')) && (method === 'PUT' || method === 'PATCH')) {
     if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
     const parts = path.split('/');
-    const id = parts[path.startsWith('/api/admin/products/') ? 4 : 3] || parts.pop();
-    const idx = store.products.findIndex(p => p.id === id);
-    if (idx === -1) return jsonRes({ success: false, message: 'Product not found' }, 404, request);
+    const id = decodeURIComponent(parts[path.startsWith('/api/admin/products/') ? 4 : 3] || parts.pop() || '');
     const body = await request.json().catch(() => ({}));
-    const updated = { ...store.products[idx], ...body, id };
-    if (body.price !== undefined) updated.price = Number(body.price);
-    if (body.costPrice !== undefined) updated.costPrice = Number(body.costPrice);
-    if (body.stock !== undefined) updated.stock = Number(body.stock);
-    if (body.threshold !== undefined) updated.threshold = Number(body.threshold);
-    store.products[idx] = updated;
-    await saveKV(env, 'products', store.products);
-    return jsonRes({ success: true, product: store.products[idx] }, 200, request);
+    let updatedProd = null;
+    await withStoreLock(async () => {
+      const idx = store.products.findIndex(p => p.id === id || p.sku === id);
+      if (idx === -1) return;
+      const prev = store.products[idx];
+      const updated = { ...prev, ...body, id: prev.id };
+      if (body.price !== undefined) updated.price = Number(body.price);
+      if (body.costPrice !== undefined) updated.costPrice = Number(body.costPrice);
+      if (body.stock !== undefined) updated.stock = Number(body.stock);
+      if (body.threshold !== undefined) updated.threshold = Number(body.threshold);
+      if (body.img && (!Array.isArray(updated.images) || !updated.images.length)) updated.images = [body.img];
+      store.products[idx] = updated;
+      updatedProd = updated;
+      await saveKV(env, 'products', store.products);
+    });
+    if (!updatedProd) return jsonRes({ success: false, message: 'Product not found' }, 404, request);
+    return jsonRes({ success: true, product: updatedProd }, 200, request);
   }
 
   if ((path.startsWith('/api/admin/products/') || path.startsWith('/api/products/')) && method === 'DELETE') {
     if (!(await isAdminAuthenticated(request, env))) return jsonRes({ success: false, message: 'Unauthorized' }, 401, request);
     const parts = path.split('/');
-    const id = parts[path.startsWith('/api/admin/products/') ? 4 : 3] || parts.pop();
-    const idx = store.products.findIndex(p => p.id === id);
-    if (idx === -1) return jsonRes({ success: false, message: 'Product not found' }, 404, request);
-    const removed = store.products.splice(idx, 1)[0];
-    await saveKV(env, 'products', store.products);
-    return jsonRes({ success: true, product: removed }, 200, request);
-  }
-
-  // Customer Auth (Email, Mobile+Name+Address, Facebook) stored in STORE_KV
-  if (path === '/api/auth/login' && method === 'POST') {
-    const body = await request.json().catch(() => ({}));
-    const phone = String(body.phone || '').trim();
-    const name = String(body.name || '').trim();
-    const address = String(body.address || '').trim();
-    const identifier = String(body.identifier || body.email || phone || '').trim();
-    const password = String(body.password || '');
-
-    if (phone && !password) {
-      let cust = (store.customers || []).find(c => String(c.phone || '').trim() === phone);
-      if (!cust) {
-        cust = { id: 'CUST-' + Date.now().toString(36).toUpperCase(), name: name || 'Customer', phone: phone, email: '', address: address || 'Dhaka', ordersCount: 0, totalSpent: 0 };
-        store.customers = store.customers || [];
-        store.customers.push(cust);
-      } else {
-        if (name) cust.name = name;
-        if (address) cust.address = address;
-      }
-      if (env && env.STORE_KV) { try { await env.STORE_KV.put('customers', JSON.stringify(store.customers)); } catch (e) {} }
-      const cVal = encodeURIComponent(JSON.stringify({ id: cust.id, name: cust.name, phone: cust.phone, email: cust.email || '', address: cust.address || '' }));
-      return jsonRes({ ok: true, success: true, authenticated: true, user: cust, message: 'লগইন সফল হয়েছে!' }, 200, request, {
-        'Set-Cookie': `cust_session=${cVal}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`
-      });
-    }
-
-    if (!identifier || !password) {
-      return jsonRes({ ok: false, success: false, message: 'ইমেইল/ফোন এবং পাসওয়ার্ড দিন।' }, 400, request);
-    }
-    let cust = (store.customers || []).find(c => String(c.email || '').trim() === identifier || String(c.phone || '').trim() === identifier);
-    if (!cust) {
-      cust = { id: 'CUST-' + Date.now().toString(36).toUpperCase(), name: identifier.split('@')[0] || 'Customer', email: identifier.includes('@') ? identifier : '', phone: identifier.includes('@') ? '' : identifier, address: 'Dhaka', ordersCount: 0, totalSpent: 0 };
-      store.customers = store.customers || [];
-      store.customers.push(cust);
-      if (env && env.STORE_KV) { try { await env.STORE_KV.put('customers', JSON.stringify(store.customers)); } catch (e) {} }
-    }
-    const cVal = encodeURIComponent(JSON.stringify({ id: cust.id, name: cust.name, phone: cust.phone || '', email: cust.email || '', address: cust.address || '' }));
-    return jsonRes({ ok: true, success: true, authenticated: true, user: cust, message: 'লগইন সফল হয়েছে!' }, 200, request, {
-      'Set-Cookie': `cust_session=${cVal}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`
+    const id = decodeURIComponent(parts[path.startsWith('/api/admin/products/') ? 4 : 3] || parts.pop() || '');
+    let removed = null;
+    await withStoreLock(async () => {
+      const idx = store.products.findIndex(p => p.id === id || p.sku === id);
+      if (idx === -1) return;
+      removed = store.products.splice(idx, 1)[0];
+      await saveKV(env, 'products', store.products);
     });
+    if (!removed) return jsonRes({ success: false, message: 'Product not found' }, 404, request);
+    return jsonRes({ success: true, removed: 1, product: removed, message: 'পণ্যটি সফলভাবে মুছে ফেলা হয়েছে!' }, 200, request);
   }
 
+  // Customer Auth (Email, Mobile+Name+Address, Facebook/Google) — always HMAC-SHA256 signed cookie
   if ((path === '/api/auth/register' || path === '/api/auth/login' || path === '/api/auth/social') && method === 'POST') {
     const body = await request.json().catch(() => ({}));
     let customers = Array.isArray(store.customers) ? store.customers : [];
-    if (env && env.STORE_KV) {
-      try {
-        const kvCustomers = await env.STORE_KV.get('customers', 'json');
-        if (Array.isArray(kvCustomers)) customers = kvCustomers;
-      } catch (e) {}
-    }
-    store.customers = customers;
-    const provider = path.endsWith('/social') ? (body.provider || 'facebook') : (body.email ? 'email' : 'mobile');
-    const identifier = String(body.email || body.phone || '').trim().toLowerCase();
+    const provider = path.endsWith('/social')
+      ? String(body.provider || 'facebook')
+      : (body.phone && !body.password && !body.email ? 'mobile' : (body.provider || (body.email ? 'email' : 'mobile')));
+    const identifier = String(body.identifier || body.email || body.phone || '').trim().toLowerCase();
     const phoneInput = String(body.phone || '').trim();
 
     if (path === '/api/auth/login') {
+      // Mobile quick sign-in (Name + Phone + Address, no password)
+      if (phoneInput && !body.password && !body.email) {
+        let user = customers.find(c => c.phone && String(c.phone).trim() === phoneInput);
+        if (!user) {
+          user = {
+            id: 'CUST-' + crypto.randomUUID().slice(0, 8).toUpperCase(),
+            name: String(body.name || 'Customer').trim(),
+            phone: phoneInput,
+            email: '',
+            address: String(body.address || 'Dhaka').trim(),
+            provider: 'mobile',
+            createdAt: new Date().toISOString()
+          };
+          customers.unshift(user);
+        } else {
+          if (body.name) user.name = String(body.name).trim();
+          if (body.address) user.address = String(body.address).trim();
+          user.lastLoginAt = new Date().toISOString();
+        }
+        store.customers = customers;
+        await saveKV(env, 'customers', customers);
+        const safeUser = { id: user.id, name: user.name, phone: user.phone, email: user.email || '', address: user.address || '', provider: user.provider || 'mobile' };
+        const token = await signToken({ ...safeUser, role: 'customer', exp: Date.now() + 30 * 86400 * 1000 }, getSessionSecret(env));
+        return jsonRes(
+          { success: true, authenticated: true, user: safeUser, message: 'লগইন সফল হয়েছে!' },
+          200,
+          request,
+          { 'Set-Cookie': buildCookieHeader(request, 'cust_session', token, 2592000) }
+        );
+      }
+
       if (!identifier || !body.password) {
         return jsonRes({ success: false, message: 'ইমেইল/ফোন এবং পাসওয়ার্ড দিন।' }, 400, request);
       }
       const user = customers.find(c =>
         (c.email && c.email.toLowerCase() === identifier) ||
-        (c.phone && phoneInput && c.phone === phoneInput)
+        (c.phone && (phoneInput ? c.phone === phoneInput : c.phone === identifier))
       );
       if (!user) {
         return jsonRes({ success: false, message: 'ভুল ইমেইল/ফোন বা পাসওয়ার্ড।' }, 401, request);
@@ -2040,16 +2497,14 @@ async function handleBuiltInApi(request, url, env) {
         return jsonRes({ success: false, message: 'ভুল ইমেইল/ফোন বা পাসওয়ার্ড।' }, 401, request);
       }
       user.lastLoginAt = new Date().toISOString();
-      if (env && env.STORE_KV) {
-        try { await env.STORE_KV.put('customers', JSON.stringify(customers)); } catch (e) {}
-      }
-      const safeUser = { id: user.id, name: user.name, phone: user.phone, email: user.email, address: user.address, provider: user.provider };
+      await saveKV(env, 'customers', customers);
+      const safeUser = { id: user.id, name: user.name, phone: user.phone || '', email: user.email || '', address: user.address || '', provider: user.provider || 'email' };
       const token = await signToken({ ...safeUser, role: 'customer', exp: Date.now() + 30 * 86400 * 1000 }, getSessionSecret(env));
       return jsonRes(
         { success: true, authenticated: true, user: safeUser, message: 'সফলভাবে সাইন-ইন সম্পন্ন হয়েছে!' },
         200,
         request,
-        { 'Set-Cookie': `cust_session=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000` }
+        { 'Set-Cookie': buildCookieHeader(request, 'cust_session', token, 2592000) }
       );
     }
 
@@ -2079,24 +2534,24 @@ async function handleBuiltInApi(request, url, env) {
     } else {
       user.lastLoginAt = new Date().toISOString();
     }
-    if (env && env.STORE_KV) {
-      try { await env.STORE_KV.put('customers', JSON.stringify(customers)); } catch (e) {}
-    }
-    const safeUser = { id: user.id, name: user.name, phone: user.phone, email: user.email, address: user.address, provider: user.provider };
+    store.customers = customers;
+    await saveKV(env, 'customers', customers);
+    const safeUser = { id: user.id, name: user.name, phone: user.phone || '', email: user.email || '', address: user.address || '', provider: user.provider || provider };
     const token = await signToken({ ...safeUser, role: 'customer', exp: Date.now() + 30 * 86400 * 1000 }, getSessionSecret(env));
     return jsonRes(
       { success: true, authenticated: true, user: safeUser, message: 'সফলভাবে সাইন-ইন সম্পন্ন হয়েছে!' },
       200,
       request,
-      { 'Set-Cookie': `cust_session=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000` }
+      { 'Set-Cookie': buildCookieHeader(request, 'cust_session', token, 2592000) }
     );
   }
+
   if (path === '/api/auth/logout' && method === 'POST') {
     return jsonRes(
       { success: true, authenticated: false, user: null },
       200,
       request,
-      { 'Set-Cookie': 'cust_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0' }
+      { 'Set-Cookie': buildCookieHeader(request, 'cust_session', '', 0) }
     );
   }
 
@@ -2119,11 +2574,11 @@ async function handleBuiltInApi(request, url, env) {
     }, 200, request);
   }
 
-  return jsonRes({ success: true, message: 'OK' }, 200, request);
+  return jsonRes({ success: false, message: 'API route not found' }, 404, request);
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     try {
       const url = new URL(request.url);
 
@@ -2164,10 +2619,21 @@ export default {
             // Fall through to built-in API if upstream fails
           }
         }
-        return await handleBuiltInApi(request, url, env);
+        if (env && env.STORE_DO) {
+          const id = env.STORE_DO.idFromName('global-store');
+          return await env.STORE_DO.get(id).fetch(request);
+        }
+        return await handleBuiltInApi(request, url, env, ctx);
       }
 
       // 3. Static asset routing
+      if (url.pathname === '/favicon.ico') {
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>';
+        return new Response(svg, {
+          status: 200,
+          headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400' }
+        });
+      }
       if (env && env.ASSETS) {
         if (request.method !== 'GET' && request.method !== 'HEAD') {
           return jsonRes({ success: false, message: 'Method Not Allowed' }, 405, request);
@@ -2181,3 +2647,19 @@ export default {
     }
   }
 };
+
+export class StoreCoordinatorDO {
+  constructor(state, env) {
+    this.state = state;
+    this.env = env;
+  }
+
+  async fetch(request) {
+    try {
+      const url = new URL(request.url);
+      return await handleBuiltInApi(request, url, this.env, this.state);
+    } catch (err) {
+      return jsonRes({ success: false, message: 'DO Internal Error', detail: err.message }, 500, request);
+    }
+  }
+}

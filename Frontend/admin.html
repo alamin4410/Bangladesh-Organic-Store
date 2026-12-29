@@ -490,22 +490,37 @@
     }
 
     header {
-      height: 70px;
-      background: #FFFFFF;
-      border-bottom: 1px solid var(--border-color);
+      min-height: 70px;
+      height: auto;
+      background: #475569;
+      border: 1.5px solid #64748b;
+      border-radius: 14px;
+      margin: 12px 18px 0 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 32px;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 18px;
       position: sticky;
-      top: 0;
+      top: 10px;
       z-index: 40;
     }
 
-    .header-title-box h1 { font-size: 20px; font-weight: 700; color: var(--text-main); }
-    .header-title-box p { font-size: 12px; color: var(--text-muted); }
+    .header-title-box h1 { font-size: 20px; font-weight: 700; color: #FFFFFF; }
+    .header-title-box p { display: none; }
 
-    .header-actions { display: flex; align-items: center; gap: 14px; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      background: rgba(15, 23, 42, 0.18);
+      border-radius: 12px;
+      padding: 6px 8px;
+    }
 
     .storefront-pill {
       display: flex;
@@ -1183,10 +1198,10 @@
     <!-- Sidebar Navigation -->
     <aside>
       <div class="sidebar-header">
-        <div class="sidebar-brand-icon">⚡</div>
+        <div class="sidebar-brand-icon">🌿</div>
         <div>
-          <div class="sidebar-brand-name">Pure Foods Admin</div>
-          <div class="sidebar-brand-tag">Central Control v2.4</div>
+          <div class="sidebar-brand-name">Bangladesh Organic Store</div>
+          <div class="sidebar-brand-tag">Admin Central Control</div>
         </div>
       </div>
 
@@ -1262,7 +1277,6 @@
       <header>
         <div class="header-title-box">
           <h1 id="pageTitle">Dashboard Overview</h1>
-          <p id="systemStatusText">Real-time store metrics • Live Node.js Backend Connected</p>
         </div>
 
         <div class="header-actions">
@@ -1294,6 +1308,14 @@
           </div>
         </div>
       </header>
+
+      <div id="defaultCredsWarningBanner" style="display:none; margin:12px 18px 0 18px; padding:10px 16px; background:#FEF3C7; border:1.5px solid #F59E0B; border-radius:10px; color:#92400E; font-size:13px; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <span><strong>⚠️ নিরাপত্তা সতর্কতা:</strong> আপনি এখনও ডিফল্ট অ্যাডমিন পাসওয়ার্ড ব্যবহার করছেন। লাইভ ব্যবহারের আগে পাসওয়ার্ড পরিবর্তন করুন।</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" onclick="openCredentialModal()" style="padding:5px 12px; border:none; border-radius:6px; background:#D97706; color:#fff; font-weight:700; cursor:pointer; font-size:12px;">🔑 Change Password</button>
+          <button type="button" onclick="document.getElementById('defaultCredsWarningBanner').style.display='none'" style="padding:5px 10px; border:1px solid #F59E0B; border-radius:6px; background:transparent; color:#92400E; font-weight:700; cursor:pointer; font-size:12px;">✕</button>
+        </div>
+      </div>
 
       <!-- Content Area with Multi-view Containers -->
       <div class="content-area">
@@ -1434,10 +1456,10 @@
               <!-- Filter and Search -->
               <div class="filter-group">
                 <input type="text" class="search-input-box" id="orderSearchInput" placeholder="Search by ID or Phone..." oninput="handleOrderSearch(this.value)">
-                <button class="filter-btn active" onclick="filterOrderTable('All', this)">All (28)</button>
-                <button class="filter-btn" onclick="filterOrderTable('Pending', this)">Pending (6)</button>
-                <button class="filter-btn" onclick="filterOrderTable('Shipped', this)">In Transit (10)</button>
-                <button class="filter-btn" onclick="filterOrderTable('Delivered', this)">Delivered (12)</button>
+                <button class="filter-btn active" id="orderFilterAllBtn" onclick="filterOrderTable('All', this)">All (0)</button>
+                <button class="filter-btn" id="orderFilterPendingBtn" onclick="filterOrderTable('Pending', this)">Pending (0)</button>
+                <button class="filter-btn" id="orderFilterShippedBtn" onclick="filterOrderTable('Shipped', this)">In Transit (0)</button>
+                <button class="filter-btn" id="orderFilterDeliveredBtn" onclick="filterOrderTable('Delivered', this)">Delivered (0)</button>
               </div>
             </div>
 
@@ -1599,7 +1621,7 @@
                 <span>📈</span>
                 <span>Sales Revenue, Product Performance & Strategic Decision Matrix</span>
               </div>
-              <button class="btn-action-sm" onclick="showToast('Exporting Financial & Strategy Report (CSV)...')">📊 Export Report</button>
+              <button class="btn-action-sm" onclick="exportOrdersCSV()">📊 Export Report</button>
             </div>
 
             <!-- Top 4 Executive KPI Cards (Fully Interactive with Instant Drill-down Modals) -->
@@ -1884,7 +1906,7 @@
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 12px;">
                   <div>
                     <label style="display:block; font-size:12.5px; font-weight:600; margin-bottom:4px;">Store Name</label>
-                    <input type="text" class="auth-input" style="padding-left:14px;" value="Pure Organic Foods Bangladesh" id="cfgStoreName" required>
+                    <input type="text" class="auth-input" style="padding-left:14px;" value="Bangladesh Organic Store" id="cfgStoreName" required>
                   </div>
                   <div>
                     <label style="display:block; font-size:12.5px; font-weight:600; margin-bottom:4px;">Store Slogan / Tagline</label>
@@ -1978,6 +2000,13 @@
                     </div>
                   </label>
                 </div>
+                <div style="margin-top: 12px;">
+                  <label style="display:block; font-size:12.5px; font-weight:600; margin-bottom:4px;">Online Payment Verification Mode</label>
+                  <select id="cfgPaymentGatewayMode" class="auth-input" style="padding-left:10px;">
+                    <option value="whatsapp_manual">WhatsApp Manual Verification (bKash / Nagad / Rocket TrxID)</option>
+                    <option value="sslcommerz">SSLCommerz Official Gateway (Future API Integration)</option>
+                  </select>
+                </div>
               </div>
 
               <!-- Section 4: Admin Credentials & Security -->
@@ -2005,6 +2034,40 @@
                 💾 Save All Store Configurations & Update Credentials
               </button>
             </form>
+
+            <!-- Section 5: Live Courier & Payment API Keys (Isolated) -->
+            <div style="padding: 18px; background: #F8FAFC; border: 1px solid var(--border-color); border-radius: 12px; margin-top: 22px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                <h4 style="font-size: 14.5px; font-weight: 700; color: #0F172A; margin: 0;">🔌 Live API Integrations (Steadfast Courier & SSLCommerz)</h4>
+                <span id="integrationsStatusBadge" style="font-size:11.5px; font-weight:700; color:#475569;">Checking...</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                <div>
+                  <label style="display:block; font-size:12px; font-weight:600; color:#475569; margin-bottom:4px;">Steadfast API Key</label>
+                  <input type="password" id="cfgSteadfastApiKey" class="auth-input" style="padding-left:14px;" placeholder="Enter Steadfast Api-Key (optional)">
+                </div>
+                <div>
+                  <label style="display:block; font-size:12px; font-weight:600; color:#475569; margin-bottom:4px;">Steadfast Secret Key</label>
+                  <input type="password" id="cfgSteadfastSecretKey" class="auth-input" style="padding-left:14px;" placeholder="Enter Steadfast Secret-Key (optional)">
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                <div>
+                  <label style="display:block; font-size:12px; font-weight:600; color:#475569; margin-bottom:4px;">SSLCommerz Store ID</label>
+                  <input type="text" id="cfgSslStoreId" class="auth-input" style="padding-left:14px;" placeholder="Enter SSLCommerz Store ID">
+                </div>
+                <div>
+                  <label style="display:block; font-size:12px; font-weight:600; color:#475569; margin-bottom:4px;">SSLCommerz Store Password</label>
+                  <input type="password" id="cfgSslStorePass" class="auth-input" style="padding-left:14px;" placeholder="Enter SSLCommerz Password">
+                </div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; cursor:pointer;">
+                  <input type="checkbox" id="cfgSslSandbox" checked> Use SSLCommerz Sandbox Mode
+                </label>
+                <button type="button" onclick="saveIntegrationsConfig()" class="btn-action-sm btn-primary-sm" style="padding:9px 18px;">🔐 Save API Integrations</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -2049,23 +2112,23 @@
             <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
               <div style="width: 44px; height: 44px; background: linear-gradient(135deg, #111827, #334155); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; box-shadow: 0 4px 10px rgba(37,99,235,0.25);">🌿</div>
               <div>
-                <h2 style="font-size: 22px; font-weight: 900; color: #0F172A; letter-spacing: -0.02em; margin: 0; line-height: 1.1;">PURE ORGANIC FOODS BD</h2>
+                <h2 style="font-size: 22px; font-weight: 900; color: #0F172A; letter-spacing: -0.02em; margin: 0; line-height: 1.1;">BANGLADESH ORGANIC STORE</h2>
                 <div style="font-size: 11.5px; font-weight: 700; color: #111827; letter-spacing: 0.04em; text-transform: uppercase; margin-top: 3px;">100% Certified Pure, Fresh & Lab-Tested Natural Foods</div>
               </div>
             </div>
             <div style="font-size: 11.5px; color: #475569; line-height: 1.6; margin-top: 6px;">
               <div><strong>Govt. Reg / Trade License:</strong> TRAD/DNCC/09214/2026 &nbsp;•&nbsp; <strong>BIN:</strong> 004189201-0102</div>
-              <div><strong>Head Office:</strong> House 42, Road 11, Block C, Banani, Dhaka-1213</div>
-              <div><strong>Customer Helpline:</strong> +880 1712-345678 &nbsp;•&nbsp; <strong>Email:</strong> billing@purefoodsbd.com &nbsp;•&nbsp; <strong>Web:</strong> purefoodsbd.com</div>
+              <div><strong>Head Office:</strong> গুলশান-১, ঢাকা ১২১২, বাংলাদেশ</div>
+              <div><strong>Customer Helpline:</strong> +880 1613-295859 &nbsp;•&nbsp; <strong>Email:</strong> hello.alaminmedia@gmail.com</div>
             </div>
           </div>
 
-          <div style="text-align: right;">
+          <div style="text-align: right; flex-shrink: 0; margin-left: 16px;">
             <div style="font-size: 26px; font-weight: 900; color: #0F172A; letter-spacing: 0.05em; line-height: 1;">INVOICE</div>
             <div style="font-size: 14px; font-weight: 800; color: #111827; margin: 6px 0 3px 0; font-family: monospace;" id="invNumber">#ORD-90214</div>
             <div style="font-size: 12px; color: #64748B; font-weight: 600;" id="invDate">Date: Nov 18, 2026</div>
             <div style="margin-top: 10px;" id="invBadgeWrap">
-              <span class="invoice-badge-paid" id="invStatusBadge" style="display:inline-block; padding: 4px 14px; border: 2px solid #10B981; color: #10B981; font-weight: 800; font-size: 12px; border-radius: 6px; letter-spacing: 0.05em; background: #ECFDF5;">PAID</span>
+              <span class="invoice-badge-paid" id="invStatusBadge" style="display:inline-block; white-space:nowrap; padding: 5px 14px; border: 2px solid #10B981; color: #10B981; font-weight: 800; font-size: 12px; border-radius: 6px; letter-spacing: 0.04em; background: #ECFDF5;">PAID</span>
             </div>
           </div>
         </div>
@@ -2312,7 +2375,7 @@
         <button type="button" class="btn-action-sm" style="flex: 0.8; padding: 12px; justify-content: center;" onclick="openRestockModal(state.activeDetailSku); closeProductDetailsModal();">
           ⚡ Restock
         </button>
-        <button type="button" id="deleteProductBtn" onclick="(async function(btn){   var modal = btn.closest('.modal, [id*=Modal], div[style*=&quot;position: fixed&quot;]') || document;   var skuInput = document.getElementById('detailEditSku') || Array.from(modal.querySelectorAll('input')).find(function(i){ return /^SKU-|^PROD-/i.test((i.value||'').trim()); });   var titleInput = document.getElementById('detailEditTitle') || modal.querySelector('input[type=&quot;text&quot;]');   var pid = (window.currentEditingProductId) || (skuInput && skuInput.value.trim()) || (titleInput && titleInput.value.trim()) || '';   if (!pid) { alert('Product ID পাওয়া যায়নি'); return; }   if (!confirm('আপনি কি নিশ্চিতভাবে এই পণ্যটি মুছে ফেলতে চান?')) return;   var r = await fetch('/api/admin/products/' + encodeURIComponent(pid), { method: 'DELETE' });   if (r.ok) {     if (typeof showToast === 'function') showToast('পণ্যটি সফলভাবে মুছে ফেলা হয়েছে!', 'success');     var closeX = modal.querySelector('button[onclick*=&quot;close&quot;], button:first-child');     if (modal.style) modal.style.display = 'none';     if (typeof fetchLiveDashboardData === 'function') fetchLiveDashboardData();   } else {     alert('ডিলিট করতে সমস্যা হয়েছে (' + r.status + ')');   } })(this)" style="padding:10px 14px; background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; border-radius:8px; font-weight:700; cursor:pointer;">🗑️ Delete</button>
+        <button type="button" id="deleteProductBtn" onclick="deleteCurrentProduct()" style="padding:10px 14px; background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; border-radius:8px; font-weight:700; cursor:pointer;">🗑️ Delete</button>
       </div>
     </div>
   </div>
@@ -2490,7 +2553,6 @@
             <span class="status-pill status-shipped" id="custModalBadge">VIP Member</span>
           </div>
           <div style="font-size: 12.5px; color: #475569; margin-top: 3px;">
-            <strong>জাতিগোষ্ঠী / জাতীয়তা:</strong> <span id="custModalDemographics">বাঙালি / Bangladeshi Citizen</span> &nbsp;•&nbsp; 
             <strong>কাস্টমার আইডি:</strong> <code id="custModalId" style="background:white; padding:2px 6px; border:1px solid #CBD5E1; border-radius:4px; font-weight:700;">CUST-DH-8492</code>
           </div>
           <div style="font-size: 12.5px; color: #111827; font-weight: 700; margin-top: 3px;" id="custModalPhone">01712-345678</div>
@@ -2540,7 +2602,7 @@
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
         <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:10px;">
           <div style="font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; margin-bottom:4px;">📍 Address Book & Contact</div>
-          <div id="custModalAddress" style="font-size:12.5px; color:#0F172A; font-weight:600;">Dhaka, Bangladesh</div>
+          <div id="custModalAddressBook" style="font-size:12.5px; color:#0F172A; font-weight:600;">—</div>
         </div>
         <div style="background:#ECFDF5; border:1px solid #A7F3D0; border-radius:8px; padding:10px;">
           <div style="font-size:11px; font-weight:700; color:#065F46; text-transform:uppercase; margin-bottom:4px;">🏆 Loyalty Points & Segment</div>
@@ -2548,16 +2610,10 @@
         </div>
       </div>
 
-      <!-- Detailed Order History -->
-      <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:8px; padding:10px; margin-bottom:14px;">
-        <div style="font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; margin-bottom:6px;">📦 Detailed Order History</div>
-        <div id="custModalOrderHistory" style="max-height:140px; overflow-y:auto; font-size:12px; color:#334155;">কোনো অর্ডার পাওয়া যায়নি।</div>
-      </div>
-
       <!-- Active Cart & Support -->
       <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:8px; padding:10px; margin-bottom:14px;">
         <div style="font-size:11px; font-weight:700; color:#1e293b; text-transform:uppercase; margin-bottom:4px;">🛒 Active Cart / Retargeting & Support</div>
-        <div id="custModalCartSupport" style="font-size:12px; color:#1E3A8A;">কাস্টমারের সাম্প্রতিক কার্ট ও সাপোর্ট স্ট্যাটাস: সক্রিয়</div>
+        <div id="custModalCartSupport" style="font-size:12px; color:#1E3A8A;">কাস্টমারের সাম্প্রতিক অর্ডার স্ট্যাটাস: সক্রিয়</div>
       </div>
 
       <!-- Editable Customer Tag & Notes Box -->
@@ -2634,12 +2690,18 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
           <div>
             <label style="display:block; font-size:12.5px; font-weight:600; margin-bottom:4px;">Category (ক্যাটাগরি)</label>
-            <select id="newProdCat" class="auth-input" style="padding-left:10px;">
+            <select id="newProdCat" class="auth-input" style="padding-left:10px;" onchange="toggleCustomProdCat(this.value)">
               <option value="honey">🍯 Honey & Sweeteners (মধু ও মিষ্টি)</option>
               <option value="oil">🧈 Oils & Pure Ghee (তেল ও খাঁটি ঘি)</option>
               <option value="nuts">🥜 Nuts & Dry Fruits (বাদাম ও মসলা)</option>
+              <option value="dates">🌴 Dates & Superfoods (খেজুর ও সুপারফুড)</option>
               <option value="organic">🌾 Organic Rice & Foods (চাল ও অর্গানিক ফুড)</option>
+              <option value="fashion">👕 Organic Cotton & Fashion (ফ্যাশন ও বস্ত্র)</option>
+              <option value="__custom__">➕ নতুন ক্যাটাগরি যোগ করুন (Custom)</option>
             </select>
+            <div id="newProdCustomCatWrap" style="display:none; margin-top:8px;">
+              <input type="text" id="newProdCustomCatInput" class="auth-input" style="padding-left:12px;" placeholder="নতুন ক্যাটাগরির নাম লিখুন (যেমন: spices / মসলা)">
+            </div>
           </div>
           <div>
             <label style="display:block; font-size:12.5px; font-weight:600; margin-bottom:4px;">Sourcing Origin (উৎস / জেলা)</label>
@@ -3237,7 +3299,7 @@
       </div>
 
       <div style="display: flex; gap: 10px;">
-        <button class="btn-action-sm btn-primary-sm" style="flex: 1; padding: 11px; justify-content: center;" onclick="showToast('Exporting Weekly Sales CSV report...')">📊 Export Full CSV Audit Report</button>
+        <button class="btn-action-sm btn-primary-sm" style="flex: 1; padding: 11px; justify-content: center;" onclick="exportOrdersCSV()">📊 Export Full CSV Audit Report</button>
         <button class="btn-action-sm" style="flex: 0.6; padding: 11px; justify-content: center;" onclick="closeGrossSalesModal()">✕ Close</button>
       </div>
     </div>
@@ -3449,10 +3511,7 @@
        ============================================================ -->
   <script>
     const API_BASE = (() => {
-      const h = window.location.hostname;
-      const p = window.location.port;
       if (window.location.protocol === 'file:') return 'http://localhost:5000';
-      if ((h === 'localhost' || h === '127.0.0.1') && p !== '5000') return `http://${h}:5000`;
       return '';
     })();
 
@@ -3538,23 +3597,24 @@
     const dummyStop = {
     };
 
-    // Initialize App: Strictly verify saved JWT against backend BEFORE unlocking dashboard
     window.addEventListener('DOMContentLoaded', async () => {
       loadSavedProducts();
+      let isAuthenticated = false;
       try {
-        const statusRes = await fetch(API_BASE + '/api/admin/auth-status');
+        const statusRes = await fetch(API_BASE + '/api/admin/auth-status', { credentials: 'include' });
         if (statusRes.ok) {
           const statusData = await statusRes.json();
+          isAuthenticated = Boolean(statusData.authenticated);
           const setupBox = document.getElementById('firstTimeSetupBox');
           if (setupBox) {
-            setupBox.style.display = statusData.configured ? 'none' : 'block';
+            setupBox.style.display = statusData.configured === false ? 'block' : 'none';
           }
         }
       } catch {}
 
       const savedToken = getAuthToken();
-      if (savedToken) {
-        const verified = await verifyAndUnlock(savedToken);
+      if (isAuthenticated || savedToken) {
+        const verified = await verifyAndUnlock(savedToken || 'cookie_session');
         if (!verified) {
           clearAuthSession();
           lockDashboard();
@@ -3575,18 +3635,20 @@
     async function verifyAndUnlock(token) {
       try {
         const res = await fetch(API_BASE + '/api/admin/overview', {
-          headers: { Authorization: `Bearer ${token}` }
+          credentials: 'include',
+          headers: token && token !== 'cookie_session' ? { Authorization: `Bearer ${token}` } : {}
         });
         const ct = res.headers.get('content-type') || '';
         if (!res.ok || !ct.includes('application/json')) return false;
         const json = await res.json();
-        if (!json.success || !json.data) return false;
+        const payload = json.data || json;
+        if (!json.success || !payload) return false;
 
         let user = null;
         try {
           user = JSON.parse(localStorage.getItem(USER_KEY) || sessionStorage.getItem(USER_KEY) || 'null');
         } catch {}
-        await unlockDashboard(token, user, json.data);
+        await unlockDashboard(token || 'cookie_session', user, payload);
         return true;
       } catch {
         return false;
@@ -3662,18 +3724,6 @@
         if (closedSvg) closedSvg.style.display = 'none';
       }
     }
-  
-    function _unused_old_toggle() {
-      const pwd = document.getElementById('adminPassword');
-      const eye = document.getElementById('eyeIcon');
-      if (pwd.type === 'password') {
-        pwd.type = 'text';
-        eye.textContent = '🙈';
-      } else {
-        pwd.type = 'password';
-        eye.textContent = '👁️';
-      }
-    }
 
     function openCredentialModal() {
       state.isBootstrapMode = false;
@@ -3725,6 +3775,7 @@
 
         const res = await fetch(API_BASE + endpoint, {
           method: 'POST',
+          credentials: 'include',
           headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify(payload)
         });
@@ -3759,6 +3810,7 @@
       try {
         const response = await fetch(API_BASE + '/api/admin/login', {
           method: 'POST',
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password })
         });
@@ -3814,6 +3866,7 @@
       if (!serverData) {
         try {
           const res = await fetch(API_BASE + '/api/admin/overview', {
+            credentials: 'include',
             headers: { Authorization: `Bearer ${token}` }
           });
           const ct = res.headers.get('content-type') || '';
@@ -3873,7 +3926,7 @@
     async function handleAdminLogout() {
       if (confirm('Are you sure you want to lock the admin portal and sign out?')) {
         try {
-          await fetch(API_BASE + '/api/admin/logout', { method: 'POST' });
+          await fetch(API_BASE + '/api/admin/logout', { method: 'POST', credentials: 'include' });
         } catch {}
         clearAuthSession();
         state.orders = [];
@@ -3990,16 +4043,28 @@
     }
 
     function updateMetricCounts() {
+      const totalCount = state.orders.length;
       const pendingCount = state.orders.filter(o => o.status === 'Pending').length;
-      const shippedCount = state.orders.filter(o => o.status === 'Shipped' || o.status === 'Delivered').length;
-      const lowStockCount = state.products.filter(p => p.stock <= p.threshold).length;
+      const transitCount = state.orders.filter(o => o.status === 'Shipped' || o.status === 'In Transit').length;
+      const deliveredCount = state.orders.filter(o => o.status === 'Delivered').length;
+      const shippedCount = transitCount + deliveredCount;
+      const lowStockCount = state.products.filter(p => Number(p.stock) <= Number(p.threshold || 5)).length;
 
-      document.getElementById('metricOrders').textContent = state.orders.length;
+      document.getElementById('metricOrders').textContent = totalCount;
       document.getElementById('metricPending').textContent = pendingCount;
       document.getElementById('metricShipped').textContent = shippedCount + ' Delivered / Shipped';
       document.getElementById('metricLowStock').textContent = lowStockCount;
       document.getElementById('pendingOrdersBadge').textContent = pendingCount;
       document.getElementById('lowStockMenuBadge').textContent = lowStockCount;
+
+      const fAll = document.getElementById('orderFilterAllBtn');
+      const fPen = document.getElementById('orderFilterPendingBtn');
+      const fShp = document.getElementById('orderFilterShippedBtn');
+      const fDel = document.getElementById('orderFilterDeliveredBtn');
+      if (fAll) fAll.textContent = `All (${totalCount})`;
+      if (fPen) fPen.textContent = `Pending (${pendingCount})`;
+      if (fShp) fShp.textContent = `In Transit (${transitCount})`;
+      if (fDel) fDel.textContent = `Delivered (${deliveredCount})`;
     }
 
     function renderOverviewTables() {
@@ -4066,7 +4131,8 @@
           <td onclick="event.stopPropagation();">
             <select class="btn-action-sm" onchange="changeOrderStatus('${o.id}', this.value)" style="padding:4px 8px; font-weight:600;">
               <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>⏳ Pending</option>
-              <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>🚚 In Transit</option>
+              <option value="Confirmed" ${o.status === 'Confirmed' ? 'selected' : ''}>✔ Confirmed</option>
+              <option value="Shipped" ${o.status === 'Shipped' || o.status === 'In Transit' ? 'selected' : ''}>🚚 In Transit</option>
               <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>✅ Delivered</option>
               <option value="Cancelled" ${o.status === 'Cancelled' ? 'selected' : ''}>❌ Cancelled</option>
             </select>
@@ -4156,7 +4222,16 @@
 
     function renderCourierTable() {
       const tbody = document.getElementById('courierTableBody');
-      tbody.innerHTML = state.orders.map(o => `
+      if (!tbody) return;
+      if (!state.orders.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--text-muted);">কোনো পার্সেল অর্ডার পাওয়া যায়নি।</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.orders.map(o => {
+        const isPrepaid = String(o.paymentMethod || o.payment || '').toLowerCase().includes('online') || String(o.payment || '').includes('Paid');
+        const trk = o.tracking || o.trackingId || o.consignmentId || 'Pending Pickup';
+        const isBooked = trk && trk !== 'Pending Pickup' && trk !== 'Pending';
+        return `
         <tr class="clickable-row" onclick="viewCourierParcelDetails('${o.id}')" title="Click to view full Parcel Dossier">
           <td><strong>${o.id}</strong></td>
           <td>
@@ -4167,27 +4242,28 @@
             <small style="display:block; max-width:220px; white-space:normal; line-height:1.3;">${o.address}</small>
           </td>
           <td>
-            <strong style="color:${(o.payment || '').includes('Paid') ? 'var(--success)' : '#D97706'};">${(o.payment || '').includes('Paid') ? '৳0 (Prepaid)' : '৳' + Number(o.total || 0).toLocaleString()}</strong>
+            <strong style="color:${isPrepaid ? 'var(--success)' : '#D97706'};">${isPrepaid ? '৳0 (Prepaid)' : '৳' + Number(o.total || 0).toLocaleString()}</strong>
           </td>
           <td>
             <div style="display:flex; align-items:center; gap:6px;">
               <span style="font-size:16px;">${o.carrier === 'Steadfast' ? '⚡' : '🛵'}</span>
-              <strong>${o.carrier || 'Steadfast / Pathao'}</strong>
+              <strong>${o.carrier || 'Steadfast'}</strong>
             </div>
           </td>
           <td>
-            <code style="background:#F1F5F9; padding:2px 6px; border-radius:4px; font-weight:700; color:#0F172A;">${o.tracking}</code>
+            <code style="background:#F1F5F9; padding:2px 6px; border-radius:4px; font-weight:700; color:#0F172A;">${trk}</code>
           </td>
           <td>
             <span class="status-pill ${o.status === 'Delivered' ? 'status-shipped' : o.status === 'Shipped' ? 'status-info' : 'status-pending'}">${o.status}</span>
           </td>
           <td onclick="event.stopPropagation();">
-            ${o.tracking === 'Pending Pickup' 
+            ${!isBooked
               ? `<button class="btn-action-sm btn-primary-sm" onclick="openBookConsignmentModal('${o.id}')">⚡ Book Consignment</button>` 
               : `<button class="btn-action-sm" style="background:#0F172A; color:white;" onclick="openParcelTrackingModal('${o.id}')">🔍 Live Track</button>`}
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
 
@@ -4266,6 +4342,7 @@
       try {
         const res = await fetch(API_BASE + '/api/admin/orders/' + encodeURIComponent(orderId) + '/status', {
           method: 'PATCH',
+          credentials: 'include',
           headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ status: newStatus })
         });
@@ -4289,13 +4366,14 @@
       try {
         const res = await fetch(API_BASE + '/api/courier/book', {
           method: 'POST',
+          credentials: 'include',
           headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({
             orderNumber: order.id,
             customerName: order.customer,
             phone: order.phone,
             address: order.address,
-            codAmount: (order.payment || '').includes('Paid') ? 0 : order.total,
+            codAmount: (String(order.paymentMethod || '').toLowerCase() === 'online' || (order.payment || '').includes('Paid')) ? 0 : order.total,
             carrier: order.carrier || 'Steadfast'
           })
         });
@@ -4319,6 +4397,7 @@
       try {
         const res = await fetch(API_BASE + '/api/products/' + encodeURIComponent(p.id || p.sku) + '/stock', {
           method: 'PATCH',
+          credentials: 'include',
           headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ delta })
         });
@@ -4371,7 +4450,7 @@
       reader.readAsDataURL(file);
     }
 
-    function saveProductPhoto() {
+    async function saveProductPhoto() {
       const sku = state.activeDetailSku;
       const p = state.products.find(item => item.sku === sku);
       if (!p) return;
@@ -4383,8 +4462,19 @@
       }
 
       p.img = newUrl;
+      if (!Array.isArray(p.images)) p.images = [newUrl];
+      else p.images[0] = newUrl;
       const detailImg = document.getElementById('detailProdImg');
       if (detailImg) detailImg.src = newUrl;
+
+      try {
+        await fetch(API_BASE + '/api/products/' + encodeURIComponent(p.id || p.sku), {
+          method: 'PUT',
+          credentials: 'include',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ img: newUrl, images: p.images })
+        });
+      } catch (e) {}
 
       renderAllTables();
       closeChangePhotoModal();
@@ -4413,6 +4503,7 @@
       try {
         const res = await fetch(API_BASE + '/api/products/' + encodeURIComponent(p.id || p.sku) + '/stock', {
           method: 'PATCH',
+          credentials: 'include',
           headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ delta: qty })
         });
@@ -4446,7 +4537,7 @@
       }
 
       if (document.getElementById('detailProdSku')) document.getElementById('detailProdSku').value = p.sku;
-      if (document.getElementById('detailEditTitle')) document.getElementById('detailEditTitle').value = p.name;
+      if (document.getElementById('detailEditTitle')) document.getElementById('detailEditTitle').value = p.title || p.name;
       if (document.getElementById('detailEditCat')) document.getElementById('detailEditCat').value = p.cat;
       if (document.getElementById('detailEditCost')) document.getElementById('detailEditCost').value = p.costPrice;
       if (document.getElementById('detailEditPrice')) document.getElementById('detailEditPrice').value = p.price;
@@ -4540,11 +4631,14 @@
       if (!p) return;
 
       const newSku = document.getElementById('detailProdSku').value.trim();
+      const editedTitle = document.getElementById('detailEditTitle').value.trim() || p.title || p.name;
+      const vidInput = document.getElementById('detailEditVideo');
       const updatedFields = {
         sku: newSku || p.sku,
-        name: document.getElementById('detailEditTitle').value.trim() || p.name,
-        title: document.getElementById('detailEditTitle').value.trim() || p.title || p.name,
+        title: editedTitle,
+        name: p.name || editedTitle,
         cat: document.getElementById('detailEditCat').value,
+        category: document.getElementById('detailEditCat').value,
         costPrice: parseFloat(document.getElementById('detailEditCost').value) || p.costPrice,
         price: parseFloat(document.getElementById('detailEditPrice').value) || p.price,
         stock: parseInt(document.getElementById('detailEditStock').value, 10) || 0,
@@ -4552,14 +4646,16 @@
         origin: document.getElementById('detailEditOrigin').value.trim(),
         trust: document.getElementById('detailEditTrust').value.trim(),
         supplier: document.getElementById('detailEditSupplier').value.trim(),
-        video: (document.getElementById('detailEditVideo') ? document.getElementById('detailEditVideo').value : '').trim(),
+        video: vidInput ? vidInput.value.trim() : (p.video || ''),
         img: document.getElementById('detailProdImg').src || p.img,
+        images: Array.isArray(p.gallery) && p.gallery.length ? p.gallery : [document.getElementById('detailProdImg').src || p.img],
         gallery: p.gallery
       };
 
       try {
         const res = await fetch(API_BASE + '/api/products/' + encodeURIComponent(p.id || p.sku), {
           method: 'PUT',
+          credentials: 'include',
           headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify(updatedFields)
         });
@@ -4599,7 +4695,7 @@
       const sku = state.activeDetailSku;
       const p = state.products.find(item => item.sku === sku);
       if (p && p.gallery) {
-        p.gallery.splice(idx, 1); p.images = p.gallery.slice(); fetch('/api/admin/products/' + encodeURIComponent(p.id || p.sku), { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ images: p.images }) }).catch(()=>{});
+        p.gallery.splice(idx, 1); p.images = p.gallery.slice(); fetch(API_BASE + '/api/admin/products/' + encodeURIComponent(p.id || p.sku), { method: 'PUT', credentials: 'include', headers: authHeaders({'Content-Type':'application/json'}), body: JSON.stringify({ images: p.images }) }).catch(()=>{});
         if (p.gallery.length > 0 && !p.gallery.includes(p.img)) {
           p.img = p.gallery[0];
           document.getElementById('detailProdImg').src = p.img;
@@ -4661,50 +4757,94 @@
       });
     }
 
+    function extractCityFromAddress(addr, fallbackCity) {
+      const raw = String(addr || '').trim();
+      if (!raw) return fallbackCity || 'Bangladesh';
+      const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
+      if (parts.length > 0) {
+        const last = parts[parts.length - 1];
+        return last.charAt(0).toUpperCase() + last.slice(1);
+      }
+      return fallbackCity || 'Bangladesh';
+    }
+
     function viewCustomerDetails(phone) {
       const c = state.customers.find(item => item.phone === phone);
       if (!c) return;
 
       document.getElementById('custModalName').textContent = c.name;
-      document.getElementById('custModalAvatar').textContent = c.name.charAt(0);
+      document.getElementById('custModalAvatar').textContent = (c.name || 'C').charAt(0);
       document.getElementById('custModalPhone').textContent = c.phone;
-      document.getElementById('custModalEmail').textContent = c.email || 'customer@gmail.com';
-      document.getElementById('custModalCity').textContent = (c.city || 'Dhaka') + (c.thana ? ' (' + c.thana + ')' : '');
-      document.getElementById('custModalAddress').textContent = c.addressDetail;
-      document.getElementById('custModalBadge').textContent = c.status;
-      document.getElementById('custModalOrdersCount').textContent = c.orders + ' Orders';
+      const emailEl = document.getElementById('custModalEmail');
+      if (emailEl) {
+        if (c.email && c.email.trim()) {
+          emailEl.textContent = c.email.trim();
+          emailEl.style.display = 'block';
+        } else {
+          emailEl.textContent = '';
+          emailEl.style.display = 'none';
+        }
+      }
+      const resolvedCity = extractCityFromAddress(c.addressDetail, c.city);
+      document.getElementById('custModalCity').textContent = resolvedCity + (c.thana ? ' (' + c.thana + ')' : '');
+      document.getElementById('custModalAddress').textContent = c.addressDetail || '—';
+      const addrBook = document.getElementById('custModalAddressBook');
+      if (addrBook) addrBook.textContent = (c.addressDetail || 'ঠিকানা উল্লেখ নেই') + (c.phone ? ' • ' + c.phone : '');
+      document.getElementById('custModalBadge').textContent = c.status || 'Regular';
+      const tagSel = document.getElementById('custModalTagSelect');
+      if (tagSel) tagSel.value = c.status || 'Regular';
+      const notesInp = document.getElementById('custModalNotesInput');
+      if (notesInp) notesInp.value = c.notes || '';
+      const loyEl = document.getElementById('custModalLoyalty');
+      if (loyEl) {
+        const pts = Math.floor(Number(String(c.spent || '0').replace(/[^0-9.]/g, '')) / 20);
+        loyEl.textContent = `${pts} Points · ${c.status || 'Regular'}`;
+      }
+      const ordCount = Number(c.orders || 0);
+      document.getElementById('custModalOrdersCount').textContent = ordCount + ' Orders';
       document.getElementById('custModalLTV').textContent = c.spent;
 
-      const demoEl = document.getElementById('custModalDemographics');
-      if (demoEl) demoEl.textContent = c.demographics || 'বাঙালি / Bangladeshi Citizen';
-
       const idEl = document.getElementById('custModalId');
-      if (idEl) idEl.textContent = c.id || ('CUST-' + c.city.substring(0,2).toUpperCase() + '-' + Math.floor(1000 + Math.random()*9000));
+      if (idEl) idEl.textContent = c.id || ('CUST-' + String(c.phone || '').slice(-4));
 
       const freqEl = document.getElementById('custModalFrequency');
-      if (freqEl) freqEl.textContent = c.frequency || 'প্রতি ২-৩ সপ্তাহে';
+      if (freqEl) {
+        freqEl.textContent = ordCount <= 1 ? '১ম অর্ডার (নতুন ক্রেতা)' : ordCount === 2 ? '২য় বার ক্রেতা' : `নিয়মিত ক্রেতা (${ordCount}টি অর্ডার)`;
+      }
 
       const actEl = document.getElementById('custModalActiveStatus');
-      if (actEl) actEl.textContent = c.activeStatus || '🟢 নিয়মিত সক্রিয়';
+      if (actEl) {
+        actEl.textContent = ordCount <= 1 ? '🟡 নতুন ক্রেতা' : ordCount === 2 ? '🟢 সক্রিয় ক্রেতা' : '🟢 নিয়মিত সক্রিয়';
+      }
 
-      document.getElementById('custModalNotes').textContent = c.notes || 'নিয়মিত সম্মানিত ক্রেতা।';
+      document.getElementById('custModalNotes').textContent = c.notes || '';
       document.getElementById('custModalCallBtn').href = 'tel:' + c.phone.replace(/[^0-9]/g, '');
       document.getElementById('custModalWhatsappBtn').href = 'https://wa.me/880' + c.phone.replace(/[^0-9]/g, '').slice(-10);
 
-      const ordersListHtml = (c.pastOrders || []).map(po => `
+      const matchedOrders = state.orders.filter(o =>
+        (c.phone && o.phone === c.phone) ||
+        (c.pastOrders && c.pastOrders.some(po => (typeof po === 'string' ? po : po.id) === o.id))
+      );
+
+      const ordersListHtml = matchedOrders.map(po => `
         <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-bottom:1px solid #F1F5F9; font-size:13px;">
           <div>
-            <strong style="color:#111827; cursor:pointer;" onclick="closeCustomerDetailModal(); viewOrderInvoice('${po.id}');" title="Click to view Invoice">${po.id}</strong> — <small style="color:#64748B;">${po.date}</small>
+            <strong style="color:#111827; cursor:pointer;" onclick="closeCustomerDetailModal(); viewOrderInvoice('${po.id}');" title="Click to view Invoice">${po.id}</strong> — <small style="color:#64748B;">${po.date || ''}</small>
             <div style="font-size:11.5px; color:#475569; margin-top:2px;">পণ্য: <strong>${po.items || 'অর্গানিক ফুড আইটেম'}</strong> • কুরিয়ার: ${po.carrier || 'Steadfast'} (<code>${po.tracking || 'Pending'}</code>)</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-weight:800; color:#0F172A;">৳${Number(o.total || 0).toLocaleString()}</div>
+            <div style="font-weight:800; color:#0F172A;">৳${Number(po.total || 0).toLocaleString()}</div>
             <button class="btn-action-sm btn-primary-sm" style="font-size:11px; padding:3px 10px; margin-top:3px;" onclick="closeCustomerDetailModal(); viewOrderInvoice('${po.id}');">📄 Invoice</button>
           </div>
         </div>
       `).join('');
 
       document.getElementById('custModalOrdersList').innerHTML = ordersListHtml || '<div style="padding:14px; color:#64748B;">No past orders recorded.</div>';
+      const cartSup = document.getElementById('custModalCartSupport');
+      if (cartSup) {
+        const lastOrd = matchedOrders[0];
+        cartSup.textContent = lastOrd ? `সর্বশেষ অর্ডার: ${lastOrd.id} (${lastOrd.status}) • পেমেন্ট: ${lastOrd.payment || 'COD'}` : 'কোনো সাম্প্রতিক অর্ডার নেই।';
+      }
       openModal('customerDetailModal');
     }
 
@@ -4820,6 +4960,7 @@
       try {
         const res = await fetch(API_BASE + '/api/courier/book', {
           method: 'POST',
+          credentials: 'include',
           headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({
             orderNumber: order.id,
@@ -4912,7 +5053,7 @@
       document.getElementById('orderDetailTitle').textContent = `Order Details ${order.id}`;
       document.getElementById('ordDetDate').textContent = order.date;
 
-      const isPaid = (order.payment || '').includes('Paid');
+      const isPaid = String(order.paymentMethod || '').toLowerCase() === 'online' || (order.payment || '').includes('Paid');
       const isDelivered = order.status === 'Delivered';
       const isShipped = order.status === 'Shipped';
 
@@ -4925,12 +5066,12 @@
       const payBadge = document.getElementById('ordDetPaymentBadge');
       if (payBadge) {
         payBadge.className = 'status-pill ' + (isPaid ? 'status-shipped' : 'status-pending');
-        payBadge.textContent = isPaid ? '🟢 Paid (bKash/Nagad)' : '💵 Cash on Delivery';
+        payBadge.textContent = isPaid ? '🟢 Online Payment' : '💵 Cash on Delivery';
       }
 
       // Customer dossier info
       document.getElementById('ordDetCustomer').textContent = order.customer;
-      document.getElementById('ordDetCustAvatar').textContent = order.customer.charAt(0);
+      document.getElementById('ordDetCustAvatar').textContent = (order.customer || 'G').charAt(0);
       document.getElementById('ordDetPhone').textContent = order.phone;
       document.getElementById('ordDetAddress').textContent = order.address;
       document.getElementById('ordDetPayment').textContent = order.payment;
@@ -4938,11 +5079,11 @@
       // Find matching customer from customer registry
       const cust = state.customers.find(c => c.phone === order.phone) || {
         demographics: 'বাঙালি / Bangladeshi Citizen',
-        thana: 'Dhanmondi, Dhaka',
-        status: 'VIP Regular Customer',
-        spent: '৳8,750',
-        orders: 5,
-        frequency: 'প্রতি ২-৩ সপ্তাহে একবার',
+        thana: '',
+        status: 'Regular',
+        spent: '৳' + Number(order.total || 0).toLocaleString(),
+        orders: 1,
+        frequency: 'নতুন / প্রারম্ভিক ক্রেতা',
         activeStatus: '🟢 সক্রিয় নিয়মিত ক্রেতা',
         pastOrders: []
       };
@@ -5005,7 +5146,7 @@
             <div style="color:#475569; font-size:11px;">কুরিয়ার: ${po.carrier || 'Steadfast'} • <code>${po.tracking || 'Delivered'}</code></div>
           </div>
           <div style="text-align:right;">
-            <strong style="color:#0F172A;">৳${Number(order.total || 0).toLocaleString()}</strong>
+            <strong style="color:#0F172A;">৳${Number(po.total ?? order.total ?? 0).toLocaleString()}</strong>
             <span class="status-pill status-shipped" style="font-size:10px; margin-left:6px;">${po.status}</span>
           </div>
         </div>
@@ -5037,12 +5178,50 @@
        SALES & ANALYTICS DRILL-DOWN CONTROLLERS
        ============================================================ */
     
-    function openStarProductModal() { openModal('starProductModal'); }
-    function openProfitChampionModal() { openModal('profitChampionModal'); }
-    function openSlowMoverModal() { openModal('slowMoverModal'); }
-    function openRisingStarModal() { openModal('risingStarModal'); }
+    function renderLiveFinancialSummaryBanner(modalId) {
+      const modal = document.getElementById(modalId);
+      if (!modal) return;
+      const box = modal.querySelector('.modal-box');
+      if (!box) return;
+      const orders = Array.isArray(state.orders) ? state.orders : [];
+      const grossSales = orders.reduce((s, o) => s + Number(o.total || 0), 0);
+      const deliveredCount = orders.filter(o => o.status === 'Delivered').length;
+      const aov = orders.length ? Math.round(grossSales / orders.length) : 0;
+      const onlineCount = orders.filter(o => String(o.paymentMethod || o.payment || '').toLowerCase().includes('online') || String(o.payment || '').includes('Paid')).length;
+      let liveBar = box.querySelector('.live-drilldown-summary');
+      if (!liveBar) {
+        liveBar = document.createElement('div');
+        liveBar.className = 'live-drilldown-summary';
+        liveBar.style.cssText = 'background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;font-size:12.5px;color:#065F46;';
+        const header = box.firstElementChild;
+        if (header && header.nextSibling) box.insertBefore(liveBar, header.nextSibling);
+        else box.prepend(liveBar);
+      }
+      liveBar.innerHTML = `<strong>📊 লাইভ ডেটা (${orders.length}টি অর্ডার):</strong> <span>মোট বিক্রয়: <strong>৳${grossSales.toLocaleString()}</strong></span> <span>গড় অর্ডার (AOV): <strong>৳${aov.toLocaleString()}</strong></span> <span>Delivered: <strong>${deliveredCount}</strong></span> <span>অনলাইন পেমেন্ট: <strong>${onlineCount}</strong></span>`;
+    }
+
+    function exportOrdersCSV() {
+      const orders = Array.isArray(state.orders) ? state.orders : [];
+      const headers = ['OrderID', 'Date', 'Customer', 'Phone', 'Address', 'Items', 'Subtotal', 'Shipping', 'Discount', 'Total', 'Payment', 'Carrier', 'Tracking', 'Status'];
+      const esc = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const rows = orders.map(o => [
+        o.id, o.date, o.customer, o.phone, o.address, o.items, o.subtotal, o.shipping, o.discount || 0, o.total, o.payment, o.carrier, o.tracking, o.status
+      ].map(esc).join(','));
+      const csv = [headers.join(','), ...rows].join('\r\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `organic-store-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Exported ${orders.length} orders to CSV!`);
+    }
 
     function openGrossSalesModal() {
+      renderLiveFinancialSummaryBanner('grossSalesModal');
       openModal('grossSalesModal');
     }
     function closeGrossSalesModal() {
@@ -5050,6 +5229,7 @@
     }
 
     function openNetProfitModal() {
+      renderLiveFinancialSummaryBanner('netProfitModal');
       openModal('netProfitModal');
     }
     function closeNetProfitModal() {
@@ -5057,6 +5237,7 @@
     }
 
     function openDeliveredOrdersModal() {
+      renderLiveFinancialSummaryBanner('deliveredOrdersModal');
       openModal('deliveredOrdersModal');
     }
     function closeDeliveredOrdersModal() {
@@ -5064,6 +5245,7 @@
     }
 
     function openAOVModal() {
+      renderLiveFinancialSummaryBanner('aovModal');
       openModal('aovModal');
     }
     function closeAOVModal() {
@@ -5097,10 +5279,10 @@
       document.getElementById('invCarrier').textContent = (order.carrier || 'Steadfast') + ' Express';
       document.getElementById('invTrackingCode').textContent = order.tracking;
 
-      const isPaid = (order.payment || '').includes('Paid');
+      const isPaid = String(order.paymentMethod || '').toLowerCase() === 'online' || (order.payment || '').includes('Paid');
       document.getElementById('invStatusBadge').className = isPaid ? 'invoice-badge-paid' : 'invoice-badge-due';
-      document.getElementById('invStatusBadge').textContent = isPaid ? 'PAID' : 'DUE ON DELIVERY';
-      document.getElementById('invWatermark').textContent = isPaid ? 'PAID' : 'DUE';
+      document.getElementById('invStatusBadge').textContent = isPaid ? 'ONLINE PAYMENT' : 'DUE ON DELIVERY';
+      document.getElementById('invWatermark').textContent = isPaid ? 'ONLINE' : 'DUE';
 
       renderInvoiceItems(order);
 
@@ -5194,13 +5376,27 @@
     }
 
     function recalculateInvoiceTotals(order) {
-      const newSubtotal = order.itemsList.reduce((sum, item) => sum + item.total, 0);
-      const shipping = parseFloat(document.getElementById('invShippingEdit').value) || order.shipping || 70;
-      const discount = (order.payment || '').includes('Paid') ? Math.round(newSubtotal * 0.03) : 0;
-      const newTotal = newSubtotal + shipping - discount;
+      if (!order) order = state.orders.find(o => o.id === state.activeInvoiceOrderId);
+      if (!order) return;
+      if (!Array.isArray(order.itemsList) || order.itemsList.length === 0) {
+        order.itemsList = [{ name: order.items || 'Item', qty: 1, rate: Number(order.subtotal || 0), total: Number(order.subtotal || 0) }];
+      }
+      const newSubtotal = order.itemsList.reduce((sum, item) => sum + Number(item.total || (Number(item.rate || 0) * Number(item.qty || 1))), 0);
+      const shippingInput = document.getElementById('invShippingEdit');
+      const parsedShipping = shippingInput ? parseFloat(shippingInput.value) : NaN;
+      const shipping = !isNaN(parsedShipping) ? parsedShipping : Number(order.shipping ?? 70);
+      const couponDisc = Number(order.couponDiscount || 0);
+      const adjustedSub = Math.max(0, newSubtotal - couponDisc);
+      const isOnline = String(order.paymentMethod || '').toLowerCase() === 'online' || (order.payment || '').includes('Paid');
+      const onlineDisc = isOnline ? Math.round((adjustedSub * 0.03) * 100) / 100 : 0;
+      const discount = Math.round((couponDisc + onlineDisc) * 100) / 100;
+      const codFee = !isOnline ? Number(order.codFee ?? 10) : 0;
+      const newTotal = Math.max(0, Math.round((adjustedSub - onlineDisc + shipping + codFee) * 100) / 100);
 
       order.subtotal = newSubtotal;
       order.shipping = shipping;
+      order.couponDiscount = couponDisc;
+      order.onlineDiscount = onlineDisc;
       order.discount = discount;
       order.total = newTotal;
 
@@ -5217,13 +5413,15 @@
       order.customer = document.getElementById('invCustomerEdit').value.trim();
       order.phone = document.getElementById('invPhoneEdit').value.trim();
       order.address = document.getElementById('invAddressEdit').value.trim();
-      order.shipping = parseFloat(document.getElementById('invShippingEdit').value) || 70;
+      const shipVal = parseFloat(document.getElementById('invShippingEdit').value);
+      order.shipping = !isNaN(shipVal) ? shipVal : Number(order.shipping ?? 70);
 
       recalculateInvoiceTotals(order);
 
       try {
         const res = await fetch(API_BASE + '/api/admin/orders/' + encodeURIComponent(order.id), {
           method: 'PUT',
+          credentials: 'include',
           headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({
             customerName: order.customer,
@@ -5232,18 +5430,27 @@
             shipping: order.shipping,
             subtotal: order.subtotal,
             discount: order.discount,
-            total: order.total
+            total: order.total,
+            itemsList: order.itemsList
           })
         });
-        if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || !data.success) {
           showToast('ইনভয়েস সার্ভারে সেভ করতে সমস্যা হয়েছে!', 'error');
           return;
+        }
+        if (data.order) {
+          const idx = state.orders.findIndex(o => o.id === order.id);
+          if (idx > -1) state.orders[idx] = normalizeAdminOrder(data.order);
         }
       } catch {
         showToast('সার্ভারে যোগাযোগ ব্যর্থ হয়েছে!', 'error');
         return;
       }
 
+      document.getElementById('invCustomerView').textContent = order.customer;
+      document.getElementById('invPhoneView').textContent = order.phone;
+      document.getElementById('invAddressView').textContent = order.address;
       toggleInvoiceEditMode();
       renderAllTables();
       showToast(`Invoice #${order.id} updated and persisted successfully!`);
@@ -5265,8 +5472,8 @@
         'body { background: white; padding: 20px; color: #0F172A; text-rendering: geometricPrecision; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
         '.invoice-container { border: 1.5px solid #0F172A; border-radius: 12px; padding: 32px 36px; position: relative; }' +
         '.invoice-watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); font-size: 80px; font-weight: 900; color: rgba(37, 99, 235, 0.04); text-transform: uppercase; letter-spacing: 0.1em; pointer-events: none; z-index: 1; }' +
-        '.invoice-badge-paid { display: inline-block; padding: 4px 12px; border: 2px solid #10B981; color: #10B981; font-weight: 800; font-size: 12px; border-radius: 6px; }' +
-        '.invoice-badge-due { display: inline-block; padding: 4px 12px; border: 2px solid #F59E0B; color: #F59E0B; font-weight: 800; font-size: 12px; border-radius: 6px; }' +
+        '.invoice-badge-paid { display: inline-block; white-space: nowrap; padding: 5px 14px; border: 2px solid #10B981; color: #10B981; font-weight: 800; font-size: 12px; border-radius: 6px; }' +
+        '.invoice-badge-due { display: inline-block; white-space: nowrap; padding: 5px 14px; border: 2px solid #F59E0B; color: #F59E0B; font-weight: 800; font-size: 12px; border-radius: 6px; }' +
         'table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }' +
         'table th, table td { font-variant-numeric: tabular-nums lining-nums; vertical-align: middle; }' +
         '.no-print { display: none !important; }' +
@@ -5327,10 +5534,41 @@
       }
     }
 
+    function toggleCustomProdCat(val) {
+      const wrap = document.getElementById('newProdCustomCatWrap');
+      const inp = document.getElementById('newProdCustomCatInput');
+      if (!wrap) return;
+      if (val === '__custom__') {
+        wrap.style.display = 'block';
+        if (inp) { inp.required = true; inp.focus(); }
+      } else {
+        wrap.style.display = 'none';
+        if (inp) { inp.required = false; inp.value = ''; }
+      }
+    }
+
     async function handleAddNewProduct(e) {
       e.preventDefault();
       const title = document.getElementById('newProdTitle').value.trim();
-      const cat = document.getElementById('newProdCat').value;
+      const catSel = document.getElementById('newProdCat');
+      let cat = catSel.value;
+      if (cat === '__custom__') {
+        const customName = (document.getElementById('newProdCustomCatInput')?.value || '').trim();
+        if (!customName) {
+          showToast('নতুন ক্যাটাগরির নাম লিখুন!', 'error');
+          return;
+        }
+        cat = customName.toLowerCase().replace(/\s+/g, '-');
+        const exists = Array.from(catSel.options).some(o => o.value === cat);
+        if (!exists) {
+          const opt = document.createElement('option');
+          opt.value = cat;
+          opt.textContent = '🏷️ ' + customName;
+          catSel.insertBefore(opt, catSel.querySelector('option[value="__custom__"]'));
+        }
+        catSel.value = cat;
+        toggleCustomProdCat(cat);
+      }
       const origin = document.getElementById('newProdOrigin').value.trim() || 'স্থানীয় সার্টিফাইড অর্গানিক খামার';
       const price = parseFloat(document.getElementById('newProdPrice').value) || 0;
       const costPrice = parseFloat(document.getElementById('newProdCost').value) || Math.round(price * 0.7);
@@ -5342,6 +5580,7 @@
       try {
         const res = await fetch(API_BASE + '/api/products', {
           method: 'POST',
+          credentials: 'include',
           headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({
             title,
@@ -5380,24 +5619,31 @@
       e.preventDefault();
       const newEmail = document.getElementById('cfgAdminEmail').value.trim();
       const newPass = document.getElementById('cfgAdminPassword').value.trim();
+      const numOr = (elId, fallback) => {
+        const raw = document.getElementById(elId)?.value;
+        const n = Number(raw);
+        return (raw !== undefined && raw !== '' && !Number.isNaN(n)) ? n : fallback;
+      };
       const settingsPayload = {
         storeName: document.getElementById('cfgStoreName').value.trim(),
         storeTagline: document.getElementById('cfgStoreTagline')?.value.trim() || '',
         supportPhone: document.getElementById('cfgSupportPhone').value.trim(),
         supportWhatsapp: document.getElementById('cfgSupportWhatsapp')?.value.trim() || '',
         supportEmail: document.getElementById('cfgSupportEmail')?.value.trim() || '',
-        deliveryInsideDhaka: Number(document.getElementById('cfgDeliveryDhaka').value) || 70,
-        deliveryOutsideDhaka: Number(document.getElementById('cfgDeliveryOutside').value) || 170,
-        freeDeliveryMin: Number(document.getElementById('cfgFreeDeliveryMin')?.value) || 2500,
-        lowStockThreshold: Number(document.getElementById('cfgLowStockThreshold')?.value) || 5,
+        deliveryInsideDhaka: numOr('cfgDeliveryDhaka', 70),
+        deliveryOutsideDhaka: numOr('cfgDeliveryOutside', 170),
+        freeDeliveryMin: numOr('cfgFreeDeliveryMin', 0),
+        lowStockThreshold: numOr('cfgLowStockThreshold', 5),
         enableCOD: Boolean(document.getElementById('cfgEnableCOD')?.checked),
         enableAdvanceDiscount: Boolean(document.getElementById('cfgEnableAdvanceDiscount')?.checked),
-        enableAutoCourier: Boolean(document.getElementById('cfgEnableAutoCourier')?.checked)
+        enableAutoCourier: Boolean(document.getElementById('cfgEnableAutoCourier')?.checked),
+        paymentGatewayMode: document.getElementById('cfgPaymentGatewayMode')?.value || 'whatsapp_manual'
       };
 
       try {
         const res = await fetch(API_BASE + '/api/admin/settings', {
           method: 'PUT',
+          credentials: 'include',
           headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify(settingsPayload)
         });
@@ -5431,6 +5677,7 @@
       try {
         const res = await fetch(API_BASE + '/api/admin/update-credentials', {
           method: 'POST',
+          credentials: 'include',
           headers: authHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ currentPassword: currentPass, newEmail: email, newPassword: pass })
         });
@@ -5447,34 +5694,38 @@
     }
 
     function normalizeAdminOrder(o) {
+      const rawItems = Array.isArray(o.items) ? o.items : [];
+      const itemsList = Array.isArray(o.itemsList) && o.itemsList.length
+        ? o.itemsList
+        : rawItems.map(it => {
+            const q = Number(it.qty || it.quantity || 1);
+            const r = Number(it.price || it.rate || 0);
+            return { id: it.id || '', name: it.title || it.name || it.id || 'Item', qty: q, rate: r, total: q * r };
+          });
+      const trackingCode = o.tracking || o.trackingId || o.consignmentId || 'Pending Pickup';
+      const pm = String(o.paymentMethod || '').toLowerCase();
       return {
         ...o,
         id: o.id || o.orderId || '',
         customer: o.customer || o.customerName || 'Guest',
-        payment: o.payment || (o.paymentMethod === 'cod' ? 'COD' : (o.paymentMethod || 'COD')),
+        payment: (o.payment || (pm === 'online' ? 'Online Payment' : 'COD')) + (o.transactionId ? ` [TrxID: ${o.transactionId}]` : ''),
+        paymentMethod: pm || 'cod',
+        shipping: Number(o.deliveryCharge ?? o.shipping ?? 70),
         date: o.date || (o.createdAt ? new Date(o.createdAt).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : ''),
-        items: Array.isArray(o.items)
-          ? o.items.map(it => `${it.title || it.id || 'Item'}${it.variant ? ' (' + it.variant + ')' : ''} x${it.qty || it.quantity || 1}`).join(', ')
+        items: rawItems.length
+          ? rawItems.map(it => `${it.title || it.name || it.id || 'Item'}${it.variant ? ' (' + it.variant + ')' : ''} x${it.qty || it.quantity || 1}`).join(', ')
           : (o.items || ''),
-        courier: o.courier || 'Steadfast',
-        consignmentId: o.consignmentId || 'Pending'
+        itemsList: itemsList.length ? itemsList : [{ name: o.items || 'Item', qty: 1, rate: Number(o.subtotal || 0), total: Number(o.subtotal || 0) }],
+        courier: o.courier || o.carrier || 'Steadfast',
+        carrier: o.carrier || o.courier || 'Steadfast',
+        tracking: trackingCode,
+        consignmentId: o.consignmentId || o.trackingId || 'Pending'
       };
     }
     function applyServerDashboardData(data) {
       if (!data) return;
       if (Array.isArray(data.orders)) {
-        state.orders = data.orders.map(o => ({
-          ...o,
-          id: o.id || o.orderId || '',
-          customer: o.customer || o.customerName || 'Guest',
-          payment: o.payment || (o.paymentMethod === 'cod' ? 'COD' : (o.paymentMethod || 'COD')),
-          date: o.date || (o.createdAt ? new Date(o.createdAt).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : ''),
-          items: Array.isArray(o.items)
-            ? o.items.map(it => `${it.title || it.id || 'Item'}${it.variant ? ' (' + it.variant + ')' : ''} x${it.qty || it.quantity || 1}`).join(', ')
-            : (o.items || ''),
-          courier: o.courier || 'Steadfast',
-          consignmentId: o.consignmentId || 'Pending'
-        }));
+        state.orders = data.orders.map(normalizeAdminOrder);
       }
       if (Array.isArray(data.products)) {
         state.products = data.products;
@@ -5496,6 +5747,7 @@
           lastOrder: c.lastOrder || '',
           lastOrderStatus: c.lastOrderStatus || 'Pending',
           status: c.status || 'Regular',
+          notes: c.notes || '',
           pastOrders: (c.pastOrders || []).map(id => {
             const found = state.orders.find(o => o.id === id);
             return found || { id, date: '', total: 0, status: 'Pending' };
@@ -5508,11 +5760,59 @@
         if (document.getElementById('cfgSupportPhone') && s.supportPhone) document.getElementById('cfgSupportPhone').value = s.supportPhone;
         if (document.getElementById('cfgSupportWhatsapp') && s.supportWhatsapp) document.getElementById('cfgSupportWhatsapp').value = s.supportWhatsapp;
         if (document.getElementById('cfgSupportEmail') && s.supportEmail) document.getElementById('cfgSupportEmail').value = s.supportEmail;
-        if (document.getElementById('cfgDeliveryDhaka') && s.deliveryInsideDhaka !== undefined) document.getElementById('cfgDeliveryDhaka').value = s.deliveryInsideDhaka;
-        if (document.getElementById('cfgDeliveryOutside') && s.deliveryOutsideDhaka !== undefined) document.getElementById('cfgDeliveryOutside').value = s.deliveryOutsideDhaka;
+        if (document.getElementById('cfgDeliveryDhaka') && (s.deliveryInsideDhaka ?? s.insideDhakaCharge) !== undefined) document.getElementById('cfgDeliveryDhaka').value = s.deliveryInsideDhaka ?? s.insideDhakaCharge;
+        if (document.getElementById('cfgDeliveryOutside') && (s.deliveryOutsideDhaka ?? s.outsideDhakaCharge) !== undefined) document.getElementById('cfgDeliveryOutside').value = s.deliveryOutsideDhaka ?? s.outsideDhakaCharge;
+        if (document.getElementById('cfgFreeDeliveryMin') && s.freeDeliveryMin !== undefined) document.getElementById('cfgFreeDeliveryMin').value = s.freeDeliveryMin;
+        if (document.getElementById('cfgPaymentGatewayMode') && s.paymentGatewayMode) document.getElementById('cfgPaymentGatewayMode').value = s.paymentGatewayMode;
       }
       document.getElementById('metricSales').textContent = '৳' + Number(data.totalRevenue ?? data.todaySales ?? 0).toLocaleString();
+      const warnBanner = document.getElementById('defaultCredsWarningBanner');
+      if (warnBanner) {
+        warnBanner.style.display = data.usingDefaultCredentials ? 'flex' : 'none';
+      }
+      fetchIntegrationsStatus();
       renderAllTables();
+    }
+
+    async function fetchIntegrationsStatus() {
+      try {
+        const res = await fetch(API_BASE + '/api/admin/integrations', { credentials: 'include', headers: authHeaders() });
+        const d = await res.json().catch(() => null);
+        const el = document.getElementById('integrationsStatusBadge');
+        if (el && d && d.success && d.integrations) {
+          const sf = d.integrations.hasSteadfastKeys ? 'Steadfast: Live ✅' : 'Steadfast: Simulation';
+          const ssl = d.integrations.hasSslCredentials ? 'SSLCommerz: Live ✅' : 'SSLCommerz: Not Configured';
+          el.textContent = `${sf} • ${ssl}`;
+          const sb = document.getElementById('cfgSslSandbox');
+          if (sb) sb.checked = d.integrations.sslcommerzSandbox !== false;
+        }
+      } catch (_) {}
+    }
+
+    async function saveIntegrationsConfig() {
+      try {
+        const res = await fetch(API_BASE + '/api/admin/integrations', {
+          method: 'PUT',
+          credentials: 'include',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({
+            steadfastApiKey: document.getElementById('cfgSteadfastApiKey')?.value.trim() || '',
+            steadfastSecretKey: document.getElementById('cfgSteadfastSecretKey')?.value.trim() || '',
+            sslcommerzStoreId: document.getElementById('cfgSslStoreId')?.value.trim() || '',
+            sslcommerzStorePass: document.getElementById('cfgSslStorePass')?.value.trim() || '',
+            sslcommerzSandbox: Boolean(document.getElementById('cfgSslSandbox')?.checked)
+          })
+        });
+        const d = await res.json();
+        if (res.ok && d.success) {
+          showToast('API Integration keys saved securely!');
+          fetchIntegrationsStatus();
+        } else {
+          showToast(d.message || 'Failed to save API integrations', 'error');
+        }
+      } catch {
+        showToast('সার্ভারে সংযোগ করা যায়নি!', 'error');
+      }
     }
 
     async function fetchLiveDashboardData(token) {
@@ -5522,13 +5822,10 @@
         setTimeout(() => refreshIcon.classList.remove('spin-active'), 600);
       }
       const activeToken = token || getAuthToken();
-      if (!activeToken) {
-        lockDashboard();
-        return;
-      }
       try {
         const res = await fetch(API_BASE + '/api/admin/overview', {
-          headers: { Authorization: `Bearer ${activeToken}` }
+          credentials: 'include',
+          headers: activeToken && activeToken !== 'cookie_session' ? { Authorization: `Bearer ${activeToken}` } : {}
         });
         if (res.status === 401 || res.status === 403) {
           clearAuthSession();
@@ -5547,199 +5844,137 @@
 
 <script>
 (function() {
-  if (typeof window.toggleForgotPasswordBox !== 'function') {
-    window.toggleForgotPasswordBox = function() {
-      var box = document.getElementById('forgotPasswordBox');
-      if (box) box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
-    };
-  }
-  if (typeof window.saveCustomerProfileMeta !== 'function') {
-    window.saveCustomerProfileMeta = async function() {
-      var phoneEl = document.getElementById('custModalPhone');
-      var tagEl = document.getElementById('custModalTagSelect');
-      var notesEl = document.getElementById('custModalNotesInput');
-      var phone = phoneEl ? phoneEl.textContent.trim() : '';
-      var tag = tagEl ? tagEl.value : 'Regular';
-      var notes = notesEl ? notesEl.value.trim() : '';
-      try {
-        var res = await fetch('/api/admin/customers/meta', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone: phone, tag: tag, notes: notes })
-        });
-        if (res.ok && typeof showToast === 'function') showToast('কাস্টমার নোট ও ট্যাগ সংরক্ষণ করা হয়েছে!', 'success');
-      } catch (e) {}
-    };
-  }
-  document.addEventListener('DOMContentLoaded', async function() {
+  window.toggleForgotPasswordBox = function() {
+    var box = document.getElementById('forgotPasswordBox');
+    if (box) box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+  };
+
+  window.handleForgotPasswordReset = async function() {
+    var keyEl = document.getElementById('fpRecoveryKey');
+    var passEl = document.getElementById('fpNewPassword');
+    var emailEl = document.getElementById('adminEmail');
+    var msgEl = document.getElementById('fpStatusMsg');
+    var recoveryKey = keyEl ? keyEl.value.trim() : '';
+    var newPassword = passEl ? passEl.value.trim() : '';
+    var newEmail = emailEl ? emailEl.value.trim() : '';
+    if (!recoveryKey || !newPassword || newPassword.length < 4) {
+      if (msgEl) { msgEl.style.color = '#DC2626'; msgEl.textContent = 'রিকভারি কী ও কমপক্ষে ৪ অক্ষরের নতুন পাসওয়ার্ড দিন।'; }
+      return;
+    }
+    try {
+      var res = await fetch(API_BASE + '/api/admin/reset-password', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ recoveryKey: recoveryKey, newEmail: newEmail, newPassword: newPassword })
+      });
+      var data = await res.json().catch(function() { return {}; });
+      if (res.ok && data.success) {
+        if (msgEl) { msgEl.style.color = '#059669'; msgEl.textContent = data.message || 'পাসওয়ার্ড রিসেট সফল হয়েছে!'; }
+        if (passEl) passEl.value = '';
+      } else {
+        if (msgEl) { msgEl.style.color = '#DC2626'; msgEl.textContent = data.message || 'রিসেট ব্যর্থ হয়েছে।'; }
+      }
+    } catch (e) {
+      if (msgEl) { msgEl.style.color = '#DC2626'; msgEl.textContent = 'সার্ভারে যোগাযোগ ব্যর্থ হয়েছে।'; }
+    }
+  };
+
+  window.saveCustomerProfileMeta = async function() {
+    var phoneEl = document.getElementById('custModalPhone');
+    var tagEl = document.getElementById('custModalTagSelect');
+    var notesEl = document.getElementById('custModalNotesInput');
+    var phone = phoneEl ? phoneEl.textContent.trim() : '';
+    var tag = tagEl ? tagEl.value : 'Regular';
+    var notes = notesEl ? notesEl.value.trim() : '';
+    try {
+      var res = await fetch(API_BASE + '/api/admin/customers/meta', {
+        method: 'POST',
+        credentials: 'include',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ phone: phone, tag: tag, notes: notes })
+      });
+      if (res.ok) {
+        var cust = (state.customers || []).find(function(c) { return c.phone === phone; });
+        if (cust) {
+          cust.status = tag;
+          cust.notes = notes;
+        }
+        var badgeEl = document.getElementById('custModalBadge');
+        if (badgeEl) badgeEl.textContent = tag;
+        var notesLbl = document.getElementById('custModalNotes');
+        if (notesLbl) notesLbl.textContent = notes || 'নিয়মিত সম্মানিত ক্রেতা।';
+        if (typeof renderCustomersTable === 'function') renderCustomersTable(state.customers);
+        if (typeof showToast === 'function') showToast('কাস্টমার নোট ও ট্যাগ সংরক্ষণ করা হয়েছে!', 'success');
+      } else {
+        if (typeof showToast === 'function') showToast('কাস্টমার মেটা সংরক্ষণ ব্যর্থ হয়েছে!', 'error');
+      }
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('সার্ভারে যোগাযোগ ব্যর্থ হয়েছে!', 'error');
+    }
+  };
+
+  window.deleteCurrentProduct = async function() {
+    var sku = state.activeDetailSku || (document.getElementById('detailProdSku') && document.getElementById('detailProdSku').value.trim()) || '';
+    var p = (state.products || []).find(function(item) { return item.sku === sku || item.id === sku; });
+    var pid = (p && (p.id || p.sku)) || sku;
+    if (!pid) { alert('Product ID পাওয়া যায়নি'); return; }
+    if (!confirm('আপনি কি নিশ্চিতভাবে এই পণ্যটি মুছে ফেলতে চান?')) return;
+    try {
+      var res = await fetch(API_BASE + '/api/admin/products/' + encodeURIComponent(pid), {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: authHeaders()
+      });
+      if (res.ok) {
+        if (typeof showToast === 'function') showToast('পণ্যটি সফলভাবে মুছে ফেলা হয়েছে!', 'success');
+        closeProductDetailsModal();
+        if (typeof fetchLiveDashboardData === 'function') fetchLiveDashboardData();
+      } else {
+        alert('ডিলিট করতে সমস্যা হয়েছে (' + res.status + ')');
+      }
+    } catch (e) {
+      alert('সার্ভার সংযোগ ব্যর্থ হয়েছে!');
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', function() {
     var ae = document.getElementById('adminEmail');
     var ap = document.getElementById('adminPassword');
     if (ae && !ae.value) ae.value = 'alamin.asdi4410@gmail.com';
     if (ap) ap.value = '';
-    var setup = document.getElementById('firstTimeSetupBox');
-    if (setup) setup.remove();
-    try {
-      var res = await fetch('/api/admin/auth-status');
-      var data = await res.json();
-      var gate = document.getElementById('authGate');
-      var app = document.getElementById('dashboardApp');
-      if (data && data.authenticated === true) {
-        if (gate) gate.style.display = 'none';
-        if (app) app.style.display = 'flex';
-        if (typeof fetchLiveDashboardData === 'function') fetchLiveDashboardData();
-      } else {
-        if (gate) gate.style.display = 'flex';
-        if (app) app.style.display = 'none';
+    document.querySelectorAll('#view-analytics > div').forEach(function(d) {
+      if ((d.textContent || '').indexOf('342,800') !== -1) {
+        d.style.display = 'none';
       }
-    } catch (e) {}
+    });
   });
-})();
-</script>
 
-<script>
-(function() {
-  var origFetch = window.fetch;
-  window.fetch = async function() {
-    var resp = await origFetch.apply(this, arguments);
-    try {
-      var url = typeof arguments[0] === 'string' ? arguments[0] : (arguments[0] && arguments[0].url) || '';
-      if (url.indexOf('/api/admin/login') !== -1 && resp.ok) {
-        var gate = document.getElementById('authGate');
-        var app = document.getElementById('dashboardApp');
-        if (gate) gate.style.setProperty('display', 'none', 'important');
-        if (app) app.style.setProperty('display', 'flex', 'important');
-        if (typeof fetchLiveDashboardData === 'function') fetchLiveDashboardData();
-      }
-    } catch (e) {}
-    return resp;
-  };
-})();
-</script>
-
-<style>html, body, .main-content { overflow-y: scroll !important; } img { min-height: 1px; }</style>
-<script>
-document.addEventListener('error', function(e) {
-  if (e.target && e.target.tagName === 'IMG') {
-    e.target.onerror = null;
-    e.target.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-  }
-}, true);
-</script>
-
-<script>
-(function() {
-  document.addEventListener('DOMContentLoaded', function() {
-    var closeBtn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('বন্ধ করুন') && b.closest('.modal, [role="dialog"], div[style*="position: fixed"]'));
-    if (closeBtn && !document.getElementById('deleteProductBtn')) {
-      var delBtn = document.createElement('button');
-      delBtn.id = 'deleteProductBtn';
-      delBtn.type = 'button';
-      delBtn.textContent = '🗑️ Delete';
-      delBtn.style.cssText = 'padding:10px 14px; background:#FEF2F2; color:#DC2626; border:1px solid #FECACA; border-radius:8px; font-weight:700; cursor:pointer;';
-      delBtn.onclick = async function() {
-        var skuEl = document.getElementById('detailEditSku');
-        var idEl = document.getElementById('detailEditId');
-        var pid = (idEl && idEl.value) || (skuEl && skuEl.value) || '';
-        if (!pid) return;
-        if (!confirm('আপনি কি নিশ্চিতভাবে এই পণ্যটি মুছে ফেলতে চান?')) return;
-        var res = await fetch('/api/admin/products/' + encodeURIComponent(pid), { method: 'DELETE' });
-        if (res.ok) {
-          if (typeof showToast === 'function') showToast('পণ্যটি মুছে ফেলা হয়েছে!', 'success');
-          closeBtn.click();
-          if (typeof fetchLiveDashboardData === 'function') fetchLiveDashboardData();
-        }
-      };
-      closeBtn.parentElement.insertBefore(delBtn, closeBtn);
+  document.addEventListener('error', function(e) {
+    if (e.target && e.target.tagName === 'IMG') {
+      e.target.onerror = null;
+      e.target.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
     }
-  });
-})();
-</script>
+  }, true);
 
-
-<style id="hide-mock-analytics">
-  #view-analytics .analytics-mock-section,
-  #view-analytics > div:nth-child(n+3) {
-    /* keep only live KPIs and live bar chart */
-  }
-</style>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  // Hide any static card containing hardcoded 342,800
-  document.querySelectorAll('#view-analytics > div').forEach(function(d) {
-    if ((d.textContent || '').indexOf('342,800') !== -1) {
-      d.style.display = 'none';
-    }
-  });
-});
-</script>
-
-
-<script>
-window.deleteCurrentProduct = async function() {
-  var idEl = document.getElementById('detailEditId');
-  var skuEl = document.getElementById('detailEditSku');
-  var pid = (idEl && idEl.value) || (skuEl && skuEl.value) || '';
-  if (!pid) { alert('Product ID পাওয়া যায়নি'); return; }
-  if (!confirm('আপনি কি নিশ্চিতভাবে এই পণ্যটি ডিলিট করতে চান?')) return;
-  try {
-    var res = await fetch('/api/admin/products/' + encodeURIComponent(pid), { method: 'DELETE' });
-    if (res.ok) {
-      if (typeof showToast === 'function') showToast('পণ্যটি সফলভাবে ডিলিট করা হয়েছে!', 'success');
-      var closeBtn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('বন্ধ করুন'));
-      if (closeBtn) closeBtn.click();
-      if (typeof fetchLiveDashboardData === 'function') fetchLiveDashboardData();
-    }
-  } catch (e) {}
-};
-</script>
-
-
-<script>
-(function() {
-  function renderLiveInsights() {
-    var root = document.getElementById('liveAnalyticsRoot') || document.getElementById('view-analytics');
-    if (!root || document.getElementById('liveInsightsGrid')) return;
-    var orders = (window.state && window.state.orders) || [];
-    var products = (window.state && window.state.products) || [];
-    var pending = orders.filter(function(o) { return (o.status || 'Pending') === 'Pending'; }).length;
-    var lowStock = products.filter(function(p) { return Number(p.stock || 0) <= Number(p.lowStockThreshold || 5); });
-    var box = document.createElement('div');
-    box.id = 'liveInsightsGrid';
-    box.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:16px;';
-    box.innerHTML =
-      '<div style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:16px;">' +
-        '<div style="font-weight:700; color:#0F172A; margin-bottom:6px;">অর্ডার ও ডেলিভারি পরামর্শ</div>' +
-        '<div style="font-size:13px; color:#475569;">বর্তমানে <strong>' + pending + 'টি</strong> অর্ডার Pending আছে। দ্রুত ডিসপ্যাচ করতে Orders & Shipments-এ যান।</div>' +
-      '</div>' +
-      '<div style="background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:16px;">' +
-        '<div style="font-weight:700; color:#0F172A; margin-bottom:6px;">স্টক ও রিস্টক অ্যালার্ট</div>' +
-        '<div style="font-size:13px; color:#475569;">' + (lowStock.length ? ('<strong>' + lowStock.length + 'টি</strong> পণ্যের স্টক কম আছে। দ্রুত Restock করুন।') : 'সব পণ্যের স্টক পর্যাপ্ত রয়েছে।') + '</div>' +
-      '</div>';
-    root.appendChild(box);
-  }
-  setTimeout(renderLiveInsights, 1200);
-})();
-</script>
-
-
-<script>
-(function() {
-  function ensureInsights() {
+  function syncInsights() {
     var root = document.getElementById('liveAnalyticsRoot');
-    if (!root || document.getElementById('liveInsightsGrid')) return;
+    if (!root) return;
+    var oldBox = document.getElementById('liveInsightsGrid');
+    if (oldBox) oldBox.remove();
     var orders = (window.state && window.state.orders) || [];
     var products = (window.state && window.state.products) || [];
     var pending = orders.filter(function(o) { return (o.status || 'Pending') === 'Pending'; }).length;
-    var lowStock = products.filter(function(p) { return Number(p.stock || 0) <= Number(p.lowStockThreshold || 5); });
+    var lowStock = products.filter(function(p) { return Number(p.stock || 0) <= Number(p.threshold || p.lowStockThreshold || 5); });
     var box = document.createElement('div');
     box.id = 'liveInsightsGrid';
     box.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:16px;';
     box.innerHTML =
-      '<div onclick="document.querySelector(\'[data-view=orders]\')?.click()" style="cursor:pointer; background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:16px;">' +
+      '<div onclick="switchView(\'orders\')" style="cursor:pointer; background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:16px;">' +
         '<div style="font-weight:700; color:#0F172A; margin-bottom:6px;">অর্ডার ও ডেলিভারি পরামর্শ →</div>' +
         '<div style="font-size:13px; color:#475569;">বর্তমানে <strong>' + pending + 'টি</strong> অর্ডার Pending আছে। ক্লিক করে Orders & Shipments-এ যান।</div>' +
       '</div>' +
-      '<div onclick="document.querySelector(\'[data-view=products]\')?.click()" style="cursor:pointer; background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:16px;">' +
+      '<div onclick="switchView(\'products\')" style="cursor:pointer; background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:16px;">' +
         '<div style="font-weight:700; color:#0F172A; margin-bottom:6px;">স্টক ও রিস্টক অ্যালার্ট →</div>' +
         '<div style="font-size:13px; color:#475569;">' + (lowStock.length ? ('<strong>' + lowStock.length + 'টি</strong> পণ্যের স্টক কম আছে। ক্লিক করে Restock করুন।') : 'সব পণ্যের স্টক পর্যাপ্ত রয়েছে।') + '</div>' +
       '</div>';
@@ -5748,15 +5983,19 @@ window.deleteCurrentProduct = async function() {
   document.addEventListener('DOMContentLoaded', function() {
     var root = document.getElementById('liveAnalyticsRoot');
     if (root) {
-      new MutationObserver(ensureInsights).observe(root, { childList: true });
-      ensureInsights();
+      new MutationObserver(function(mutations) {
+        if (mutations.some(function(m) { return !m.addedNodes.length || m.addedNodes[0].id !== 'liveInsightsGrid'; })) {
+          syncInsights();
+        }
+      }).observe(root, { childList: true });
     }
   });
 })();
 </script>
 
   <style>
-    /* Fix Invoice table header contrast */
+    html, body, .main-content { overflow-y: scroll !important; }
+    img { min-height: 1px; }
     #invoiceModal table thead th,
     .invoice-table thead th {
       background: #f1f5f9 !important;
@@ -5791,7 +6030,6 @@ window.deleteCurrentProduct = async function() {
     #authGate button[onclick*="reset"] {
       text-decoration: underline !important;
     }
-    /* Option 1: Slate-Gray & Charcoal Enterprise Theme (30% Lighter & Fixed Full-Height Sidebar) */
     #dashboardApp > aside {
       position: fixed !important;
       left: 0 !important;
@@ -5807,20 +6045,12 @@ window.deleteCurrentProduct = async function() {
     #dashboardApp > .main-content {
       margin-left: 250px !important;
     }
-    .sidebar .nav-item.active,
-    .nav-item.active {
-      background: #475569 !important;
-      color: #ffffff !important;
-      border-left: 3px solid #cbd5e1 !important;
-    }
-    /* Sidebar footer & all dark sections unified to #475569 */
     #dashboardApp > aside,
     #dashboardApp > aside > div:last-child,
     .sidebar-footer {
       background: #475569 !important;
       background-color: #475569 !important;
     }
-    /* Active sidebar item: 10-15% deeper than #475569 -> #334155 */
     #dashboardApp > aside .active,
     #dashboardApp > aside .nav-item.active,
     #dashboardApp > aside button.active,
@@ -5830,7 +6060,6 @@ window.deleteCurrentProduct = async function() {
       border-left: 3px solid #cbd5e1 !important;
       color: #ffffff !important;
     }
-    /* All primary/action buttons across all tabs unified to #475569 */
     .btn-primary,
     .btn-action-sm,
     .btn-add-product,
@@ -5861,9 +6090,9 @@ window.deleteCurrentProduct = async function() {
       border: 1px solid #cbd5e1 !important;
     }
   </style>
+
   <script>
     (function () {
-      // Fix broken legacy image URLs from bangladesh.organic-store.workers.dev -> current origin
       const fixImgUrl = (u) => typeof u === 'string' ? u.replace('https://bangladesh.organic-store.workers.dev', window.location.origin) : u;
       const origFetch = window.fetch;
       window.fetch = async function (...args) {
@@ -5886,26 +6115,32 @@ window.deleteCurrentProduct = async function() {
         return res;
       };
 
-      // Inject 100% Control Quick Bar (Storefront CMS, Coupons, KV Backup) into Admin Topbar
       window.addEventListener('DOMContentLoaded', function () {
         const topActions = document.querySelector('.topbar-actions') || document.querySelector('.header-actions') || document.querySelector('header');
         if (topActions && !document.getElementById('cmsQuickBtn')) {
           const btnCms = document.createElement('button');
           btnCms.id = 'cmsQuickBtn';
           btnCms.className = 'btn btn-outline';
-          btnCms.style.cssText = 'margin-left:8px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#111827;font-weight:600;cursor:pointer;';
+          btnCms.style.cssText = 'padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#111827;font-weight:600;font-size:12px;cursor:pointer;';
           btnCms.textContent = 'Storefront CMS';
           btnCms.onclick = openStorefrontCmsModal;
+
+          const btnCoupons = document.createElement('button');
+          btnCoupons.id = 'couponsQuickBtn';
+          btnCoupons.className = 'btn btn-outline';
+          btnCoupons.style.cssText = 'padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#111827;font-weight:600;font-size:12px;cursor:pointer;';
+          btnCoupons.textContent = 'Coupons';
+          btnCoupons.onclick = openCouponsModal;
 
           const btnBackup = document.createElement('button');
           btnBackup.id = 'kvBackupBtn';
           btnBackup.className = 'btn btn-outline';
-          btnBackup.style.cssText = 'margin-left:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#111827;font-weight:600;cursor:pointer;';
+          btnBackup.style.cssText = 'padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#111827;font-weight:600;font-size:12px;cursor:pointer;';
           btnBackup.textContent = 'Backup JSON';
           btnBackup.onclick = async function () {
             try {
               btnBackup.textContent = 'Downloading...';
-              const r = await fetch('/api/admin/backup', { credentials: 'include' });
+              const r = await fetch(API_BASE + '/api/admin/backup', { credentials: 'include', headers: authHeaders() });
               const d = await r.json();
               if (d && d.success) {
                 const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
@@ -5927,17 +6162,10 @@ window.deleteCurrentProduct = async function() {
             }
           };
 
-          const btnCoupons = document.createElement('button');
-          btnCoupons.id = 'couponsQuickBtn';
-          btnCoupons.className = 'btn btn-outline';
-          btnCoupons.style.cssText = 'margin-left:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#111827;font-weight:600;cursor:pointer;';
-          btnCoupons.textContent = 'Coupons';
-          btnCoupons.onclick = openCouponsModal;
-
           const btnRestore = document.createElement('button');
           btnRestore.id = 'kvRestoreBtn';
           btnRestore.className = 'btn btn-outline';
-          btnRestore.style.cssText = 'margin-left:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#111827;font-weight:600;cursor:pointer;';
+          btnRestore.style.cssText = 'padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#111827;font-weight:600;font-size:12px;cursor:pointer;';
           btnRestore.textContent = 'Restore JSON';
           btnRestore.onclick = function () {
             const inp = document.createElement('input');
@@ -5948,9 +6176,9 @@ window.deleteCurrentProduct = async function() {
               if (!file) return;
               try {
                 const json = JSON.parse(await file.text());
-                const r = await fetch('/api/admin/restore', {
+                const r = await fetch(API_BASE + '/api/admin/restore', {
                   method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
+                  headers: authHeaders({ 'Content-Type': 'application/json' }),
                   credentials: 'include',
                   body: JSON.stringify(json)
                 });
@@ -5971,12 +6199,12 @@ window.deleteCurrentProduct = async function() {
           const btnReset = document.createElement('button');
           btnReset.id = 'hardResetBtn';
           btnReset.className = 'btn btn-outline';
-          btnReset.style.cssText = 'margin-left:6px;padding:6px 12px;border-radius:8px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-weight:600;cursor:pointer;';
+          btnReset.style.cssText = 'padding:6px 10px;border-radius:8px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-weight:600;font-size:12px;cursor:pointer;';
           btnReset.textContent = 'Reset Test Data';
           btnReset.onclick = async function () {
             const ans = prompt('সব টেস্ট অর্ডার ও সেলস ডেটা মুছে ফেলতে RESET লিখে OK চাপুন (প্রোডাক্টগুলো অক্ষুণ্ণ থাকবে):');
             if (ans !== 'RESET') return;
-            const r = await fetch('/api/admin/hard-reset', { method: 'POST', credentials: 'include' });
+            const r = await fetch(API_BASE + '/api/admin/hard-reset', { method: 'POST', credentials: 'include', headers: authHeaders() });
             const d = await r.json().catch(() => ({}));
             if (d && d.success) {
               alert('All test orders & sales cleared! Reloading...');
@@ -5992,144 +6220,12 @@ window.deleteCurrentProduct = async function() {
           topActions.prepend(btnCoupons);
           topActions.prepend(btnCms);
         }
-        // Dynamically update Orders & Shipments filter button counts
-        setInterval(function () {
-          var rows = document.querySelectorAll('#ordersTableBody tr, #ordersListBody tr');
-          if (!rows.length) return;
-          var total = 0, pending = 0, transit = 0, delivered = 0;
-          rows.forEach(function (r) {
-            var txt = (r.textContent || '').toLowerCase();
-            if (!txt.trim()) return;
-            total++;
-            if (txt.includes('delivered')) delivered++;
-            else if (txt.includes('transit') || txt.includes('shipped')) transit++;
-            else pending++;
-          });
-          document.querySelectorAll('.filter-btn').forEach(function (b) {
-            var t = b.textContent || '';
-            if (t.startsWith('All')) b.textContent = 'All (' + total + ')';
-            else if (t.startsWith('Pending')) b.textContent = 'Pending (' + pending + ')';
-            else if (t.startsWith('In Transit')) b.textContent = 'In Transit (' + transit + ')';
-            else if (t.startsWith('Delivered')) b.textContent = 'Delivered (' + delivered + ')';
-          });
-        }, 1500);
       });
-
-      window.openCouponsModal = async function () {
-        let existing = document.getElementById('couponsModal');
-        if (existing) existing.remove();
-        const res = await fetch('/api/admin/coupons');
-        const data = await res.json().catch(() => ({ coupons: [] }));
-        const coupons = data.coupons || [];
-        const modal = document.createElement('div');
-        modal.id = 'couponsModal';
-        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
-        const rows = coupons.map(c => `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:6px;">
-            <div><strong>${c.code}</strong> — ${c.type} (${c.value}) | Min: ৳${c.minOrder || 0}</div>
-            <button onclick="(async()=>{await fetch('/api/admin/coupons?code=${encodeURIComponent(c.code)}',{method:'DELETE'});openCouponsModal();})()" style="background:#ef4444;color:#fff;border:none;border-radius:4px;padding:4px 8px;cursor:pointer;">Delete</button>
-          </div>`).join('') || '<p style="color:#64748b;font-size:13px;">No coupons found.</p>';
-        modal.innerHTML = `
-          <div style="background:#fff;border-radius:12px;max-width:500px;width:100%;padding:20px;box-shadow:0 20px 40px rgba(0,0,0,0.2);max-height:90vh;overflow-y:auto;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-              <h3 style="margin:0;font-size:18px;color:#111827;">Coupons & Offers Manager</h3>
-              <button onclick="document.getElementById('couponsModal').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;">×</button>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-              <input id="newCouponCode" placeholder="Code (e.g. EID20)" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
-              <select id="newCouponType" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
-                <option value="fixed">Fixed (৳)</option>
-                <option value="percent">Percent (%)</option>
-                <option value="freeship">Free Shipping</option>
-              </select>
-              <input id="newCouponVal" type="number" placeholder="Value (e.g. 100)" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
-              <input id="newCouponMin" type="number" placeholder="Min Order (৳)" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
-            </div>
-            <button id="addCouponBtn" style="width:100%;padding:9px;background:#111827;color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;margin-bottom:14px;">+ Add / Update Coupon</button>
-            <div>${rows}</div>
-          </div>`;
-        document.body.appendChild(modal);
-        document.getElementById('addCouponBtn').onclick = async function () {
-          const code = document.getElementById('newCouponCode').value.trim();
-          if (!code) return alert('Coupon code required');
-          await fetch('/api/admin/coupons', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              code,
-              type: document.getElementById('newCouponType').value,
-              value: Number(document.getElementById('newCouponVal').value || 0),
-              minOrder: Number(document.getElementById('newCouponMin').value || 0)
-            })
-          });
-          openCouponsModal();
-        };
-      };
-
-      window.openStorefrontCmsModal = async function () {
-        let existing = document.getElementById('storefrontCmsModal');
-        if (existing) existing.remove();
-        const res = await fetch('/api/admin/storefront/config');
-        const data = await res.json().catch(() => ({ config: {} }));
-        const cfg = data.config || {};
-        const modal = document.createElement('div');
-        modal.id = 'storefrontCmsModal';
-        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
-        modal.innerHTML = `
-          <div style="background:#fff;border-radius:12px;max-width:540px;width:100%;padding:20px;box-shadow:0 20px 40px rgba(0,0,0,0.2);max-height:90vh;overflow-y:auto;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-              <h3 style="margin:0;font-size:18px;color:#111827;">Storefront CMS (100% Live Control)</h3>
-              <button onclick="document.getElementById('storefrontCmsModal').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;">×</button>
-            </div>
-            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Store Name (English)</label>
-            <input id="cmsBrandEn" value="${cfg.brandNameEn || 'BANGLADESH ORGANIC STORE'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
-            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Store Name (Bangla)</label>
-            <input id="cmsBrandBn" value="${cfg.brandNameBn || 'বাংলাদেশ অর্গানিক স্টোর'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
-            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Promo Banner Tag</label>
-            <input id="cmsPromoTag" value="${cfg.promoTag || 'মধু স্পেশাল কম্বোপ্যাক'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
-            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Promo Banner Title</label>
-            <input id="cmsPromoTitle" value="${cfg.promoTitle || 'স্পেশাল অফারে ৳২০০ ছাড়!'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
-            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Helpline Phone</label>
-            <input id="cmsHelpline" value="${cfg.helpline || '+৮৮০ ১৬১৩-২৯৫৮৫৯'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
-            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Top Announcement Bar Text (খালি রাখলে দেখাবে না)</label>
-            <input id="cmsAnnouncement" value="${cfg.announcementText || ''}" placeholder="যেমন: ঈদ উপলক্ষে ২,৫০০৳+ অর্ডারে ফ্রি ডেলিভারি!" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
-            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Hero Slide 1 Main Title</label>
-            <input id="cmsHeroTitle1" value="${cfg.heroTitle1 || ''}" placeholder="প্রথম স্লাইডের বড় হেডিং" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
-            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">SEO Website Title</label>
-            <input id="cmsSeoTitle" value="${cfg.seoTitle || 'Bangladesh Organic Store | 100% Pure & Organic Products'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
-            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Footer Copyright Text</label>
-            <input id="cmsFooterCopy" value="${cfg.footerCopy || ''}" placeholder="© 2026 বাংলাদেশ অর্গানিক স্টোর" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:14px;">
-            <button id="cmsSaveBtn" style="width:100%;padding:10px;background:#111827;color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;">Save & Publish to Storefront</button>
-          </div>`;
-        document.body.appendChild(modal);
-        document.getElementById('cmsSaveBtn').onclick = async function () {
-          const payload = {
-            brandNameEn: document.getElementById('cmsBrandEn').value,
-            brandNameBn: document.getElementById('cmsBrandBn').value,
-            promoTag: document.getElementById('cmsPromoTag').value,
-            promoTitle: document.getElementById('cmsPromoTitle').value,
-            helpline: document.getElementById('cmsHelpline').value,
-            announcementText: document.getElementById('cmsAnnouncement').value.trim(),
-            heroTitle1: document.getElementById('cmsHeroTitle1').value.trim(),
-            seoTitle: document.getElementById('cmsSeoTitle').value.trim(),
-            footerCopy: document.getElementById('cmsFooterCopy').value.trim()
-          };
-          const r = await fetch('/api/admin/storefront/config', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (r.ok) {
-            alert('Storefront CMS updated & published live!');
-            modal.remove();
-          }
-        };
-      };
 
       window.openCouponsModal = async function () {
         let existing = document.getElementById('couponsManagerModal');
         if (existing) existing.remove();
-        const res = await fetch('/api/admin/coupons', { credentials: 'include' });
+        const res = await fetch(API_BASE + '/api/admin/coupons', { credentials: 'include', headers: authHeaders() });
         const data = await res.json().catch(() => ({ coupons: [] }));
         const list = data.coupons || [];
         const modal = document.createElement('div');
@@ -6137,8 +6233,8 @@ window.deleteCurrentProduct = async function() {
         modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
         const rowsHtml = list.map(c => `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:6px;">
-            <div><strong>${c.code}</strong> <span style="font-size:12px;color:#64748b;">(${c.type}: ${c.value}, Min: ৳${c.minOrder || 0})</span></div>
-            <button onclick="(async function(){await fetch('/api/admin/coupons?code=${encodeURIComponent(c.code)}',{method:'DELETE',credentials:'include'});openCouponsModal();})()" style="background:#fee2e2;color:#b91c1c;border:none;padding:4px 10px;border-radius:6px;cursor:pointer;font-weight:600;">Delete</button>
+            <div><strong>${escapeHTML(c.code)}</strong> <span style="font-size:12px;color:#64748b;">(${escapeHTML(c.type)}: ${Number(c.value || 0)}, Min: ৳${Number(c.minOrder || 0)})</span></div>
+            <button onclick="(async function(){await fetch(API_BASE + '/api/admin/coupons?code=${encodeURIComponent(c.code)}',{method:'DELETE',credentials:'include',headers:authHeaders()});openCouponsModal();})()" style="background:#fee2e2;color:#b91c1c;border:none;padding:4px 10px;border-radius:6px;cursor:pointer;font-weight:600;">Delete</button>
           </div>`).join('') || '<p style="color:#64748b;font-size:13px;">No coupons found.</p>';
         modal.innerHTML = `
           <div style="background:#fff;border-radius:12px;max-width:480px;width:100%;padding:20px;box-shadow:0 20px 40px rgba(0,0,0,0.2);max-height:90vh;overflow-y:auto;">
@@ -6165,9 +6261,9 @@ window.deleteCurrentProduct = async function() {
         document.getElementById('saveCpnBtn').onclick = async function () {
           const code = document.getElementById('newCpnCode').value.trim().toUpperCase();
           if (!code) return alert('Enter a coupon code');
-          await fetch('/api/admin/coupons', {
+          await fetch(API_BASE + '/api/admin/coupons', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
             credentials: 'include',
             body: JSON.stringify({
               code,
@@ -6180,248 +6276,19 @@ window.deleteCurrentProduct = async function() {
           openCouponsModal();
         };
       };
-    })();
-  </script>
-  <style>
-    /* Fix Invoice table header contrast */
-    #invoiceModal table thead th,
-    .invoice-table thead th {
-      background: #f1f5f9 !important;
-      color: #111827 !important;
-      border-bottom: 2px solid #cbd5e1 !important;
-    }
-    #authGate {
-      background: linear-gradient(135deg, #64748b 0%, #475569 100%) !important;
-    }
-    #authGate button,
-    #authGate .auth-btn,
-    #authGate .auth-logo-badge,
-    #authGate .auth-card > div:first-child > div:first-child {
-      background: #475569 !important;
-      background-color: #475569 !important;
-      border-color: #64748b !important;
-    }
-    #authGate button[onclick*="Forgot"],
-    #authGate button[onclick*="forgot"],
-    #authGate button[onclick*="Reset"],
-    #authGate button[onclick*="reset"],
-    #authGate .auth-input-wrapper button {
-      background: transparent !important;
-      background-color: transparent !important;
-      border: none !important;
-      color: #475569 !important;
-      box-shadow: none !important;
-    }
-    #authGate button[onclick*="Forgot"],
-    #authGate button[onclick*="forgot"],
-    #authGate button[onclick*="Reset"],
-    #authGate button[onclick*="reset"] {
-      text-decoration: underline !important;
-    }
-    /* Option 1: Slate-Gray & Charcoal Enterprise Theme (30% Lighter & Fixed Full-Height Sidebar) */
-    #dashboardApp > aside {
-      position: fixed !important;
-      left: 0 !important;
-      top: 0 !important;
-      bottom: 0 !important;
-      height: 100vh !important;
-      width: 250px !important;
-      z-index: 100 !important;
-      background: #475569 !important;
-      background-color: #475569 !important;
-    }
-    #dashboardApp > main,
-    #dashboardApp > .main-content {
-      margin-left: 250px !important;
-    }
-    .sidebar .nav-item.active,
-    .nav-item.active {
-      background: #475569 !important;
-      color: #ffffff !important;
-      border-left: 3px solid #cbd5e1 !important;
-    }
-    /* Sidebar footer & all dark sections unified to #475569 */
-    #dashboardApp > aside,
-    #dashboardApp > aside > div:last-child,
-    .sidebar-footer {
-      background: #475569 !important;
-      background-color: #475569 !important;
-    }
-    /* Active sidebar item: 10-15% deeper than #475569 -> #334155 */
-    #dashboardApp > aside .active,
-    #dashboardApp > aside .nav-item.active,
-    #dashboardApp > aside button.active,
-    #dashboardApp > aside a.active {
-      background: #334155 !important;
-      background-color: #334155 !important;
-      border-left: 3px solid #cbd5e1 !important;
-      color: #ffffff !important;
-    }
-    /* All primary/action buttons across all tabs unified to #475569 */
-    .btn-primary,
-    .btn-action-sm,
-    .btn-add-product,
-    .btn-invoice,
-    .btn-restock,
-    .filter-btn.active,
-    button[style*="0F172A"],
-    button[style*="0f172a"],
-    button[style*="111827"],
-    button[style*="334155"] {
-      background: #475569 !important;
-      background-color: #475569 !important;
-      border-color: #64748b !important;
-      color: #ffffff !important;
-    }
-    .btn-primary:hover,
-    .btn-action-sm:hover,
-    .btn-add-product:hover,
-    .btn-invoice:hover,
-    .btn-restock:hover {
-      background: #334155 !important;
-      background-color: #334155 !important;
-    }
-    .kpi-card,
-    .panel-card,
-    .card {
-      background: #f8fafc !important;
-      border: 1px solid #cbd5e1 !important;
-    }
-  </style>
-  <script>
-    (function () {
-      // Fix broken legacy image URLs from bangladesh.organic-store.workers.dev -> current origin
-      const fixImgUrl = (u) => typeof u === 'string' ? u.replace('https://bangladesh.organic-store.workers.dev', window.location.origin) : u;
-      const origFetch = window.fetch;
-      window.fetch = async function (...args) {
-        const res = await origFetch.apply(this, args);
-        const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url) || '';
-        if (url.includes('/api/admin/overview') || url.includes('/api/products')) {
-          try {
-            const clone = res.clone();
-            const data = await clone.json();
-            if (Array.isArray(data.products)) {
-              data.products.forEach(p => {
-                if (p.image) p.image = fixImgUrl(p.image);
-                if (Array.isArray(p.images)) p.images = p.images.map(fixImgUrl);
-                if (Array.isArray(p.gallery)) p.gallery = p.gallery.map(fixImgUrl);
-              });
-            }
-            return new Response(JSON.stringify(data), { status: res.status, statusText: res.statusText, headers: res.headers });
-          } catch (_) { return res; }
-        }
-        return res;
-      };
 
-      // Inject 100% Control Quick Bar (Storefront CMS, Coupons, KV Backup) into Admin Topbar
-      window.addEventListener('DOMContentLoaded', function () {
-        const topActions = document.querySelector('.topbar-actions') || document.querySelector('.header-actions') || document.querySelector('header');
-        if (topActions && !document.getElementById('cmsQuickBtn')) {
-          const btnCms = document.createElement('button');
-          btnCms.id = 'cmsQuickBtn';
-          btnCms.className = 'btn btn-outline';
-          btnCms.style.cssText = 'margin-left:8px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#111827;font-weight:600;cursor:pointer;';
-          btnCms.textContent = 'Storefront CMS';
-          btnCms.onclick = openStorefrontCmsModal;
-
-          const btnBackup = document.createElement('button');
-          btnBackup.id = 'kvBackupBtn';
-          btnBackup.className = 'btn btn-outline';
-          btnBackup.style.cssText = 'margin-left:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#111827;font-weight:600;cursor:pointer;';
-          btnBackup.textContent = 'Backup JSON';
-          btnBackup.onclick = async function () {
-            try {
-              btnBackup.textContent = 'Downloading...';
-              const r = await fetch('/api/admin/backup', { credentials: 'include' });
-              const d = await r.json();
-              if (d && d.success) {
-                const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'bangladesh-organic-store-backup.json';
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-              } else {
-                alert('Backup failed: ' + (d.message || 'Please login again'));
-              }
-            } catch (err) {
-              alert('Backup error: ' + err.message);
-            } finally {
-              btnBackup.textContent = 'Backup JSON';
-            }
-          };
-
-          const btnCoupons = document.createElement('button');
-          btnCoupons.id = 'couponsQuickBtn';
-          btnCoupons.className = 'btn btn-outline';
-          btnCoupons.style.cssText = 'margin-left:6px;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#111827;font-weight:600;cursor:pointer;';
-          btnCoupons.textContent = 'Coupons';
-          btnCoupons.onclick = openCouponsModal;
-
-          topActions.prepend(btnBackup);
-          topActions.prepend(btnCoupons);
-          topActions.prepend(btnCms);
-        }
-      });
-
-      window.openCouponsModal = async function () {
-        let existing = document.getElementById('couponsModal');
-        if (existing) existing.remove();
-        const res = await fetch('/api/admin/coupons');
-        const data = await res.json().catch(() => ({ coupons: [] }));
-        const coupons = data.coupons || [];
-        const modal = document.createElement('div');
-        modal.id = 'couponsModal';
-        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
-        const rows = coupons.map(c => `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid #e2e8f0;border-radius:6px;margin-bottom:6px;">
-            <div><strong>${c.code}</strong> — ${c.type} (${c.value}) | Min: ৳${c.minOrder || 0}</div>
-            <button onclick="(async()=>{await fetch('/api/admin/coupons?code=${encodeURIComponent(c.code)}',{method:'DELETE'});openCouponsModal();})()" style="background:#ef4444;color:#fff;border:none;border-radius:4px;padding:4px 8px;cursor:pointer;">Delete</button>
-          </div>`).join('') || '<p style="color:#64748b;font-size:13px;">No coupons found.</p>';
-        modal.innerHTML = `
-          <div style="background:#fff;border-radius:12px;max-width:500px;width:100%;padding:20px;box-shadow:0 20px 40px rgba(0,0,0,0.2);max-height:90vh;overflow-y:auto;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-              <h3 style="margin:0;font-size:18px;color:#111827;">Coupons & Offers Manager</h3>
-              <button onclick="document.getElementById('couponsModal').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;">×</button>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-              <input id="newCouponCode" placeholder="Code (e.g. EID20)" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
-              <select id="newCouponType" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
-                <option value="fixed">Fixed (৳)</option>
-                <option value="percent">Percent (%)</option>
-                <option value="freeship">Free Shipping</option>
-              </select>
-              <input id="newCouponVal" type="number" placeholder="Value (e.g. 100)" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
-              <input id="newCouponMin" type="number" placeholder="Min Order (৳)" style="padding:8px;border:1px solid #cbd5e1;border-radius:6px;">
-            </div>
-            <button id="addCouponBtn" style="width:100%;padding:9px;background:#111827;color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;margin-bottom:14px;">+ Add / Update Coupon</button>
-            <div>${rows}</div>
-          </div>`;
-        document.body.appendChild(modal);
-        document.getElementById('addCouponBtn').onclick = async function () {
-          const code = document.getElementById('newCouponCode').value.trim();
-          if (!code) return alert('Coupon code required');
-          await fetch('/api/admin/coupons', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              code,
-              type: document.getElementById('newCouponType').value,
-              value: Number(document.getElementById('newCouponVal').value || 0),
-              minOrder: Number(document.getElementById('newCouponMin').value || 0)
-            })
-          });
-          openCouponsModal();
-        };
-      };
+      const DEFAULT_HERO_SLIDES = [
+        { tag: 'স্পেশাল মেগা অফার', subtitle: '১ কেজি হানিরাজ কালিজিরার মধুর সাথে', title: 'হানি স্যাশে বক্স সম্পূর্ণ ফ্রি!', desc: 'সুন্দরবনের গভীর অরণ্যের শতভাগ প্রাকৃতিক র-হানি ও প্রিমিয়াম লিচু ফ্লাওয়ার স্যাশে প্যাক।', btnText: 'এখনই অর্ডার করুন', giftBadge: 'ফ্রি' },
+        { tag: 'রান্নাঘর সুপার সেভিং', subtitle: 'সিরাজগঞ্জের গাওয়া ঘি ও সরিষার তেল', title: 'মেগা কম্বোতে ফ্ল্যাট ২৫% ছাড়!', desc: 'দেশি গাভীর দুধের খাঁটি দানাদার গাওয়া ঘি ও কাঠের ঘানিতে ভাঙা দেশি মাঘী সরিষার তেল।', btnText: 'কম্বো দেখুন', giftBadge: '২৫% ছাড়' },
+        { tag: 'উৎসব ও আরামদায়ক ফ্যাশন', subtitle: 'ঐতিহ্যবাহী তাঁতের খাঁটি সুতি লুঙ্গি ও পাঞ্জাবি', title: 'রয়েল পাঞ্জাবি ও লুঙ্গি ফেস্ট', desc: '১০০% খাঁটি সুতি ও প্রিমিয়াম জ্যাকার্ড কাপড়ের সমাহার।', btnText: 'কালেকশন দেখুন', giftBadge: 'নতুন' },
+        { tag: 'মদিনা ও সৌদি কালেকশন', subtitle: 'ভিআইপি আজওয়া ও নরম মরিয়ম খেজুর', title: 'প্রিমিয়াম খেজুর ও ড্রাই ফ্রুটস', desc: 'সরাসরি আমদানিকৃত তাজা ও স্বাস্থ্যসম্মত খেজুর।', btnText: 'অর্ডার করুন', giftBadge: 'খাঁটি' },
+        { tag: 'সার্টিফাইড অর্গানিক প্যাক', subtitle: 'সম্পূর্ণ পরিবারের সুস্থতার জন্য', title: 'অর্গানিক ওয়েলনেস গিফট হ্যাম্পার', desc: 'খাঁটি মধু, কালোজিরা তেল, ঘি ও বাদামের স্পেশাল কম্বো।', btnText: 'বক্স দেখুন', giftBadge: 'স্পেশাল' }
+      ];
 
       window.openStorefrontCmsModal = async function () {
         let existing = document.getElementById('storefrontCmsModal');
         if (existing) existing.remove();
-        const res = await fetch('/api/admin/storefront/config');
+        const res = await fetch(API_BASE + '/api/admin/storefront/config', { credentials: 'include', headers: authHeaders() });
         const data = await res.json().catch(() => ({ config: {} }));
         const cfg = data.config || {};
         const modal = document.createElement('div');
@@ -6434,21 +6301,21 @@ window.deleteCurrentProduct = async function() {
               <button onclick="document.getElementById('storefrontCmsModal').remove()" style="border:none;background:none;font-size:20px;cursor:pointer;">×</button>
             </div>
             <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Store Name (English)</label>
-            <input id="cmsBrandEn" value="${cfg.brandNameEn || 'BANGLADESH ORGANIC STORE'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
+            <input id="cmsBrandEn" value="${escapeHTML(cfg.brandNameEn || 'BANGLADESH ORGANIC STORE')}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Store Name (Bangla)</label>
-            <input id="cmsBrandBn" value="${cfg.brandNameBn || 'বাংলাদেশ অর্গানিক স্টোর'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
+            <input id="cmsBrandBn" value="${escapeHTML(cfg.brandNameBn || 'বাংলাদেশ অর্গানিক স্টোর')}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Promo Banner Tag</label>
-            <input id="cmsPromoTag" value="${cfg.promoTag || 'মধু স্পেশাল কম্বোপ্যাক'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
+            <input id="cmsPromoTag" value="${escapeHTML(cfg.promoTag || 'মধু স্পেশাল কম্বোপ্যাক')}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Promo Banner Title</label>
-            <input id="cmsPromoTitle" value="${cfg.promoTitle || 'স্পেশাল অফারে ৳২০০ ছাড়!'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
+            <input id="cmsPromoTitle" value="${escapeHTML(cfg.promoTitle || 'স্পেশাল অফারে ৳২০০ ছাড়!')}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Promo Banner Description</label>
-            <input id="cmsPromoDesc" value="${cfg.promoDesc || 'সরাসরি নিজস্ব তত্ত্বাবধানে প্রস্তুত ১০০% খাঁটি প্রিমিয়াম পণ্য সরাসরি হোম ডেলিভারি।'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
+            <input id="cmsPromoDesc" value="${escapeHTML(cfg.promoDesc || 'সরাসরি নিজস্ব তত্ত্বাবধানে প্রস্তুত ১০০% খাঁটি প্রিমিয়াম পণ্য সরাসরি হোম ডেলিভারি।')}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Helpline Phone</label>
-            <input id="cmsHelpline" value="${cfg.helpline || '+৮৮০ ১৬১৩-২৯৫৮৫৯'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
+            <input id="cmsHelpline" value="${escapeHTML(cfg.helpline || '+৮৮০ ১৬১৩-২৯৫৮৫৯')}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Support Email</label>
-            <input id="cmsEmail" value="${cfg.supportEmail || 'hello.alaminmedia@gmail.com'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
+            <input id="cmsEmail" value="${escapeHTML(cfg.supportEmail || 'hello.alaminmedia@gmail.com')}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Office Address</label>
-            <input id="cmsAddress" value="${cfg.address || 'গুলশান-১, ঢাকা ১২১২, বাংলাদেশ'}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:14px;">
+            <input id="cmsAddress" value="${escapeHTML(cfg.address || 'গুলশান-১, ঢাকা ১২১২, বাংলাদেশ')}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:14px;">
             <hr style="border:none;border-top:1px solid #e2e8f0;margin:12px 0;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
               <strong style="font-size:13px;color:#111827;">Hero Slider Editor (Slides 1–5)</strong>
@@ -6471,7 +6338,17 @@ window.deleteCurrentProduct = async function() {
             <button id="cmsSaveBtn" style="width:100%;padding:10px;background:#111827;color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;">Save & Publish to Storefront</button>
           </div>`;
         document.body.appendChild(modal);
-        const slides = Array.isArray(cfg.heroSlides) ? cfg.heroSlides.slice() : [];
+        const slides = DEFAULT_HERO_SLIDES.map((def, i) => {
+          const saved = Array.isArray(cfg.heroSlides) && cfg.heroSlides[i] ? cfg.heroSlides[i] : {};
+          return {
+            tag: saved.tag || def.tag,
+            subtitle: saved.subtitle || def.subtitle,
+            title: saved.title || def.title,
+            desc: saved.desc || def.desc,
+            btnText: saved.btnText || def.btnText,
+            giftBadge: saved.giftBadge || def.giftBadge
+          };
+        });
         function loadSlideFields(idx) {
           const s = slides[idx] || {};
           document.getElementById('cmsSlideTag').value = s.tag || '';
@@ -6483,12 +6360,12 @@ window.deleteCurrentProduct = async function() {
         }
         function saveSlideFields(idx) {
           slides[idx] = {
-            tag: document.getElementById('cmsSlideTag').value,
-            subtitle: document.getElementById('cmsSlideSub').value,
-            title: document.getElementById('cmsSlideTitle').value,
-            desc: document.getElementById('cmsSlideDesc').value,
-            btnText: document.getElementById('cmsSlideBtn').value,
-            giftBadge: document.getElementById('cmsSlideGiftBadge').value
+            tag: document.getElementById('cmsSlideTag').value.trim(),
+            subtitle: document.getElementById('cmsSlideSub').value.trim(),
+            title: document.getElementById('cmsSlideTitle').value.trim(),
+            desc: document.getElementById('cmsSlideDesc').value.trim(),
+            btnText: document.getElementById('cmsSlideBtn').value.trim(),
+            giftBadge: document.getElementById('cmsSlideGiftBadge').value.trim()
           };
         }
         let curSlide = 0;
@@ -6511,14 +6388,17 @@ window.deleteCurrentProduct = async function() {
             address: document.getElementById('cmsAddress').value,
             heroSlides: slides
           };
-          const r = await fetch('/api/admin/storefront/config', {
+          const r = await fetch(API_BASE + '/api/admin/storefront/config', {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            headers: authHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify(payload)
           });
           if (r.ok) {
-            alert('Storefront CMS updated & published live!');
+            showToast('Storefront CMS updated & published live!', 'success');
             modal.remove();
+          } else {
+            showToast('Storefront CMS save failed!', 'error');
           }
         };
       };

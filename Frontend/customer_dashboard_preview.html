@@ -60,10 +60,14 @@
           <div class="or-line"></div>
         </div>
         <div class="col-box">
-          <h3>Login With Credentials</h3>
+          <h3 id="credTitle">Login With Credentials</h3>
+          <input id="cRegName" type="text" class="inp" placeholder="Full Name" style="display:none;">
           <input id="cEmail" type="email" class="inp" placeholder="Email or Gmail address">
           <input id="cPass" type="password" class="inp" placeholder="Password">
-          <button type="button" class="btn-orange" onclick="custLogin('email')">Login</button>
+          <button type="button" id="credSubmitBtn" class="btn-orange" onclick="custLogin('email')">Login</button>
+          <div style="margin-top:10px;text-align:center;font-size:12.5px;color:#64748B;">
+            <a href="#" id="toggleCredModeLink" onclick="toggleCredMode(event)" style="color:#0B2B24;font-weight:700;text-decoration:underline;">নতুন অ্যাকাউন্ট খুলুন (Register)</a>
+          </div>
         </div>
       </div>
       <div class="social-sec">
@@ -73,6 +77,22 @@
           <button type="button" class="social-btn" onclick="custLogin('google')">🔍 Google</button>
         </div>
       </div>
+    </div>
+  </div>
+  <div class="wrap" id="dashboardSection" style="display:none;">
+    <div class="card" style="max-width:860px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;border-bottom:1px solid #E2E8F0;padding-bottom:16px;">
+        <div>
+          <h1 id="dashWelcomeTitle" style="margin:0 0 4px;font-size:22px;color:#0B2B24;">স্বাগতম!</h1>
+          <p id="dashUserMeta" style="margin:0;font-size:13.5px;color:#64748B;"></p>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <a href="/" style="padding:9px 16px;background:#0B2B24;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;font-size:13.5px;">← শপে অর্ডার করুন</a>
+          <button type="button" onclick="custLogout()" style="padding:9px 16px;background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;border-radius:8px;font-weight:600;font-size:13.5px;cursor:pointer;">লগআউট</button>
+        </div>
+      </div>
+      <h3 style="margin:0 0 12px;font-size:16px;color:#0F172A;">📦 আপনার অর্ডারসমূহ (My Orders)</h3>
+      <div id="myOrdersList" style="display:flex;flex-direction:column;gap:10px;"></div>
     </div>
   </div>
   <!-- Social Login Credential Modal -->
@@ -88,6 +108,15 @@
   <div id="loginToast" style="display:none;position:fixed;top:24px;right:24px;background:#0B2B24;color:#fff;padding:14px 20px;border-radius:10px;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,0.2);z-index:99999;"></div>
   <script>
     let activeSocialProvider = 'facebook';
+    let isRegisterMode = false;
+    function toggleCredMode(e) {
+      if (e) e.preventDefault();
+      isRegisterMode = !isRegisterMode;
+      document.getElementById('credTitle').textContent = isRegisterMode ? 'Create Customer Account' : 'Login With Credentials';
+      document.getElementById('cRegName').style.display = isRegisterMode ? 'block' : 'none';
+      document.getElementById('credSubmitBtn').textContent = isRegisterMode ? 'Create Account' : 'Login';
+      document.getElementById('toggleCredModeLink').textContent = isRegisterMode ? 'ইতিমধ্যে অ্যাকাউন্ট আছে? Login করুন' : 'নতুন অ্যাকাউন্ট খুলুন (Register)';
+    }
     function showLoginToast(msg, isErr) {
       const t = document.getElementById('loginToast');
       t.textContent = msg;
@@ -97,7 +126,8 @@
     }
     async function custLogin(mode) {
       if (mode === 'facebook' || mode === 'google') {
-        if (auth0Client) {
+        const isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+        if (auth0Client && !isLocal) {
           await auth0Client.loginWithRedirect({ authorizationParams: { connection: mode === 'facebook' ? 'facebook' : 'google-oauth2' } });
           return;
         }
@@ -114,12 +144,18 @@
         payload.phone = document.getElementById('cPhone').value.trim();
         payload.address = document.getElementById('cAddr').value.trim();
         if (!payload.name || !payload.phone) { showLoginToast('অনুগ্রহ করে নাম ও মোবাইল নম্বর দিন', true); return; }
-      } else {
-        payload.email = document.getElementById('cEmail').value.trim();
-        payload.password = document.getElementById('cPass').value;
-        if (!payload.email || !payload.password) { showLoginToast('অনুগ্রহ করে ইমেইল ও পাসওয়ার্ড দিন', true); return; }
+        await completeLogin('/api/auth/login', payload);
+        return;
       }
-      await completeLogin('/api/auth/login', payload);
+      payload.email = document.getElementById('cEmail').value.trim();
+      payload.password = document.getElementById('cPass').value;
+      if (!payload.email || !payload.password) { showLoginToast('অনুগ্রহ করে ইমেইল ও পাসওয়ার্ড দিন', true); return; }
+      if (isRegisterMode) {
+        payload.name = document.getElementById('cRegName').value.trim() || payload.email.split('@')[0];
+        await completeLogin('/api/auth/register', payload);
+      } else {
+        await completeLogin('/api/auth/login', payload);
+      }
     }
     async function submitSocialAuth() {
       const uid = document.getElementById('sId').value.trim();
@@ -132,16 +168,51 @@
       await completeLogin('/api/auth/social', { provider: activeSocialProvider, email: uid, name: uid.split('@')[0], password: pwd });
     }
     async function completeLogin(endpoint, payload) {
-      const res = await fetch(endpoint, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      const res = await fetch(endpoint, { method: 'POST', headers: {'Content-Type':'application/json'}, credentials: 'include', body: JSON.stringify(payload) });
       const data = await res.json();
       if (data.success && data.user) {
         localStorage.setItem('cust_user', JSON.stringify(data.user));
         showLoginToast('স্বাগতম, ' + data.user.name + '! লগইন সফল হয়েছে।', false);
-        setTimeout(() => { window.location.href = '/'; }, 1600);
+        setTimeout(() => { window.location.href = '/'; }, 1000);
       } else {
         showLoginToast(data.message || 'লগইন করা যায়নি', true);
       }
     }
+    async function custLogout() {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+      localStorage.removeItem('cust_user');
+      window.location.reload();
+    }
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        const me = await res.json();
+        if (me && me.authenticated && me.user) {
+          document.querySelector('.wrap').style.display = 'none';
+          const dash = document.getElementById('dashboardSection');
+          dash.style.display = 'flex';
+          document.getElementById('dashWelcomeTitle').textContent = 'স্বাগতম, ' + (me.user.name || 'Customer') + '!';
+          document.getElementById('dashUserMeta').textContent = [me.user.phone, me.user.email, me.user.address].filter(Boolean).join(' • ');
+          const oRes = await fetch('/api/orders/my', { credentials: 'include' });
+          const oData = await oRes.json().catch(() => ({ orders: [] }));
+          const listEl = document.getElementById('myOrdersList');
+          const orders = oData.orders || [];
+          if (!orders.length) {
+            listEl.innerHTML = '<div style="padding:18px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;color:#64748B;">এখনো কোনো অর্ডার পাওয়া যায়নি।</div>';
+          } else {
+            listEl.innerHTML = orders.map(o => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;">
+                <div>
+                  <strong style="color:#0B2B24;">${o.orderId}</strong>
+                  <div style="font-size:12px;color:#64748B;">${new Date(o.createdAt).toLocaleString('bn-BD')} • ${o.status}</div>
+                </div>
+                <strong style="color:#D97706;">৳${Number(o.total || 0).toLocaleString('bn-BD')}</strong>
+              </div>
+            `).join('');
+          }
+        }
+      } catch (e) {}
+    });
   </script>
 
   <script>

@@ -456,8 +456,8 @@
  color: white;
  transform: translateY(-50%) scale(1.08);
     }
-    .slider-arrow-btn.prev { left: 16px; }
-    .slider-arrow-btn.next { right: 16px; }
+    .slider-arrow-btn.prev { left: 26px; }
+    .slider-arrow-btn.next { right: 26px; }
 
     /* স্লাইডার ডট ইন্ডিকেটর */
     .slider-dots-container {
@@ -582,17 +582,9 @@
  transition: all 0.2s;
  box-shadow: 0 3px 8px rgba(0,0,0,0.15);
     }
-    .carousel-nav-btn.left {
- left: -18px;
- background: #FFFFFF;
- border: 1px solid #E2E8F0;
- color: #EA580C;
-    }
-    .carousel-nav-btn.right {
- right: -18px;
- background: #EA580C;
- color: #FFFFFF;
-    }
+    .carousel-nav-btn.left { left: 4px; background: #FFFFFF; border: 1px solid #E2E8F0; color: #EA580C; }
+    .carousel-nav-btn.right { right: 4px; background: #EA580C; color: #FFFFFF; }
+    .categories-carousel-container { padding: 0 24px; }
     .carousel-nav-btn:hover {
  transform: translateY(-50%) scale(1.08);
  background: #C2410C;
@@ -2483,6 +2475,17 @@
     @media (max-width: 768px) {
       .hero-slide-item { padding-left: 44px !important; padding-right: 44px !important; }
       .floating-cart-pill { bottom: 85px !important; right: 14px !important; }
+      .detail-review-summary-grid,
+      .detail-usage-storage-grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+      }
+      .detail-review-summary-grid > div:first-child {
+        border-right: none !important;
+        border-bottom: 1.5px solid #E2E8F0 !important;
+        padding-right: 0 !important;
+        padding-bottom: 14px !important;
+      }
     }
   
  body, div, section, header, nav, h1, h2, h3, h4, p, span, a, button, img {
@@ -2711,6 +2714,8 @@
       color: #111827 !important;
       border: 1px solid #94a3b8 !important;
     }
+    .hero-slider-wrap .slider-arrow-btn.prev { left: 26px !important; }
+    .hero-slider-wrap .slider-arrow-btn.next { right: 26px !important; }
     .hero-slider-wrap .slide-gift-badge-box * {
       color: #111827 !important;
     }
@@ -3067,6 +3072,15 @@
       border-color: #475569 !important;
     }
   </style>
+  <style id="qa-layout-zindex-fix">
+    #checkoutModal { z-index: 10200 !important; }
+    .modal-backdrop { z-index: 10200 !important; }
+    #imageZoomModal { z-index: 10300 !important; }
+    .category-nav-bar { position: relative; z-index: 95; }
+    .floating-chat-bubble { bottom: 20px; right: 20px; z-index: 900 !important; }
+    .cart-drawer:not(.open) { pointer-events: none; visibility: hidden; }
+    .cart-drawer.open { pointer-events: auto; visibility: visible; }
+  </style>
 </head>
 <body>
 
@@ -3075,7 +3089,12 @@
   <!-- ============================================================ -->
   <header class="site-header">
     <div class="logo-area" onclick="switchView('home')">
-      <div class="logo-svg-box"></div>
+      <div class="logo-svg-box">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        </svg>
+      </div>
       <div class="logo-brand-text">
         <h2>BANGLADESH ORGANIC STORE</h2>
         <span>বাংলাদেশ অর্গানিক স্টোর</span>
@@ -3107,12 +3126,12 @@
       </div>
 
       <!-- 2. Sign In -->
-      <a href="customer_dashboard_preview.html" class="header-action-item">
+      <a href="customer_dashboard_preview.html" id="headerSignInLink" class="header-action-item">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
           <circle cx="12" cy="7" r="4"></circle>
         </svg>
-        <span>Sign In</span>
+        <span id="headerSignInText">Sign In</span>
       </a>
 
       <!-- 3. Wishlist -->
@@ -3474,7 +3493,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">অর্গানিক ফুড</div>
               <h4 class="card-title-compact" title="সুন্দরবনের ১০০% খাঁটি প্রাকৃতিক খলিসা ফুলের মধু (৫০০ গ্রাম)">সুন্দরবনের ১০০% খাঁটি প্রাকৃতিক খলিসা ফুলের মধু (৫০০ গ্রাম)</h4>
-              <div class="card-rating-line"> (142)</div>
+              <div class="card-rating-line">★★★★★ (142)</div>
               <div class="card-stock-text"> স্টকে আছে (18টি)</div>
               <div class="card-price-compact">
  ৳৬৫০
@@ -3498,7 +3517,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">অর্গানিক ফুড</div>
               <h4 class="card-title-compact" title="খাঁটি মধু ও বাদাম এনার্জি স্পেশাল কম্বোপ্যাক (১ কেজি)">খাঁটি মধু ও বাদাম এনার্জি স্পেশাল কম্বোপ্যাক (১ কেজি)</h4>
-              <div class="card-rating-line"> (167)</div>
+              <div class="card-rating-line">★★★★★ (167)</div>
               <div class="card-stock-text"> স্টকে আছে (20টি)</div>
               <div class="card-price-compact">
  ৳১,৪৫০
@@ -3522,7 +3541,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">অর্গানিক ফুড</div>
               <h4 class="card-title-compact" title="সিরাজগঞ্জের স্পেশাল খাঁটি গাওয়া ঘি (৫০০ গ্রাম)">সিরাজগঞ্জের স্পেশাল খাঁটি গাওয়া ঘি (৫০০ গ্রাম)</h4>
-              <div class="card-rating-line"> (164)</div>
+              <div class="card-rating-line">★★★★★ (164)</div>
               <div class="card-stock-text"> স্টকে আছে (15টি)</div>
               <div class="card-price-compact">
  ৳৮৫০
@@ -3546,7 +3565,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">অর্গানিক ফুড</div>
               <h4 class="card-title-compact" title="ঘানিভাঙা খাঁটি সরিষার তেল (১ লিটার)">ঘানিভাঙা খাঁটি সরিষার তেল (১ লিটার)</h4>
-              <div class="card-rating-line"> (190)</div>
+              <div class="card-rating-line">★★★★★ (190)</div>
               <div class="card-stock-text"> স্টকে আছে (25টি)</div>
               <div class="card-price-compact">
  ৳৩২০
@@ -3570,7 +3589,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">অর্গানিক ফুড</div>
               <h4 class="card-title-compact" title="কোল্ড প্রেসড ১০০% খাঁটি কালোজিরা তেল (১০০ মি.লি.)">কোল্ড প্রেসড ১০০% খাঁটি কালোজিরা তেল (১০০ মি.লি.)</h4>
-              <div class="card-rating-line"> (88)</div>
+              <div class="card-rating-line">★★★★★ (88)</div>
               <div class="card-stock-text"> স্টকে আছে (30টি)</div>
               <div class="card-price-compact">
  ৳৩৮০
@@ -3594,7 +3613,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">অর্গানিক ফুড</div>
               <h4 class="card-title-compact" title="সৌদি প্রিমিয়াম মরিয়ম খেজুর (১ কেজি)">সৌদি প্রিমিয়াম মরিয়ম খেজুর (১ কেজি)</h4>
-              <div class="card-rating-line"> (110)</div>
+              <div class="card-rating-line">★★★★★ (110)</div>
               <div class="card-stock-text"> স্টকে আছে (20টি)</div>
               <div class="card-price-compact">
  ৳৯৫০
@@ -3618,7 +3637,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">অর্গানিক ফুড</div>
               <h4 class="card-title-compact" title="মদিনা শরিফের প্রিমিয়াম ভিআইপি আজওয়া খেজুর (১ কেজি)">মদিনা শরিফের প্রিমিয়াম ভিআইপি আজওয়া খেজুর (১ কেজি)</h4>
-              <div class="card-rating-line"> (189)</div>
+              <div class="card-rating-line">★★★★★ (189)</div>
               <div class="card-stock-text"> স্টকে আছে (35টি)</div>
               <div class="card-price-compact">
  ৳১,৮৫০
@@ -3642,7 +3661,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">ফ্যাশন</div>
               <h4 class="card-title-compact" title="প্রিমিয়াম সিরাজগঞ্জের সুতি ক্লাসিক লুঙ্গি">প্রিমিয়াম সিরাজগঞ্জের সুতি ক্লাসিক লুঙ্গি</h4>
-              <div class="card-rating-line"> (76)</div>
+              <div class="card-rating-line">★★★★★ (76)</div>
               <div class="card-stock-text"> স্টকে আছে (20টি)</div>
               <div class="card-price-compact">
  ৳৬৫০
@@ -3666,7 +3685,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">অর্গানিক ফুড</div>
               <h4 class="card-title-compact" title="প্রিমিয়াম কাজুবাদাম ও কাঠবাদাম মিক্স (৫০০ গ্রাম)">প্রিমিয়াম কাজুবাদাম ও কাঠবাদাম মিক্স (৫০০ গ্রাম)</h4>
-              <div class="card-rating-line"> (65)</div>
+              <div class="card-rating-line">★★★★★ (65)</div>
               <div class="card-stock-text"> স্টকে আছে (22টি)</div>
               <div class="card-price-compact">
  ৳৭৮০
@@ -3714,7 +3733,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">অর্গানিক ফুড</div>
               <h4 class="card-title-compact" title="পার্বত্য প্রাকৃতিক পাহাড়ি চাকের র-হানি (৫০০ গ্রাম)">পার্বত্য প্রাকৃতিক পাহাড়ি চাকের র-হানি (৫০০ গ্রাম)</h4>
-              <div class="card-rating-line"> (48)</div>
+              <div class="card-rating-line">★★★★★ (48)</div>
               <div class="card-stock-text"> স্টকে আছে (14টি)</div>
               <div class="card-price-compact">
  ৳৮৫০
@@ -3738,7 +3757,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">অর্গানিক ফুড</div>
               <h4 class="card-title-compact" title="কাঠের ঘানিতে ভাঙা খাঁটি নারিকেল তেল (২৫০ মি.লি.)">কাঠের ঘানিতে ভাঙা খাঁটি নারিকেল তেল (২৫০ মি.লি.)</h4>
-              <div class="card-rating-line"> (77)</div>
+              <div class="card-rating-line">★★★★★ (77)</div>
               <div class="card-stock-text"> স্টকে আছে (30টি)</div>
               <div class="card-price-compact">
  ৳২৬০
@@ -3762,7 +3781,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">অর্গানিক ফুড</div>
               <h4 class="card-title-compact" title="মদিনা শরিফের প্রিমিয়াম মাবরুম খেজুর (১ কেজি)">মদিনা শরিফের প্রিমিয়াম মাবরুম খেজুর (১ কেজি)</h4>
-              <div class="card-rating-line"> (94)</div>
+              <div class="card-rating-line">★★★★★ (94)</div>
               <div class="card-stock-text"> স্টকে আছে (22টি)</div>
               <div class="card-price-compact">
  ৳১,৪৫০
@@ -3786,7 +3805,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">ফ্যাশন</div>
               <h4 class="card-title-compact" title="প্রিমিয়াম কটন সেমি-লং পাঞ্জাবি (রয়েল ব্লু)">প্রিমিয়াম কটন সেমি-লং পাঞ্জাবি (রয়েল ব্লু)</h4>
-              <div class="card-rating-line"> (52)</div>
+              <div class="card-rating-line">★★★★★ (52)</div>
               <div class="card-stock-text"> স্টকে আছে (15টি)</div>
               <div class="card-price-compact">
  ৳১,৯৫০
@@ -3810,7 +3829,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">ফ্যাশন</div>
               <h4 class="card-title-compact" title="সিরাজগঞ্জের বেলকুচি ব্ল্যাক অ্যান্ড ব্লু চেক লুঙ্গি">সিরাজগঞ্জের বেলকুচি ব্ল্যাক অ্যান্ড ব্লু চেক লুঙ্গি</h4>
-              <div class="card-rating-line"> (41)</div>
+              <div class="card-rating-line">★★★★★ (41)</div>
               <div class="card-stock-text"> স্টকে আছে (25টি)</div>
               <div class="card-price-compact">
  ৳৬৮০
@@ -3834,7 +3853,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">অর্গানিক ফুড</div>
               <h4 class="card-title-compact" title="পাহাড়ি এলাচ, দারুচিনি ও লবঙ্গ খাঁটি মসলা প্যাক (২৫০ গ্রাম)">পাহাড়ি এলাচ, দারুচিনি ও লবঙ্গ খাঁটি মসলা প্যাক (২৫০ গ্রাম)</h4>
-              <div class="card-rating-line"> (62)</div>
+              <div class="card-rating-line">★★★★★ (62)</div>
               <div class="card-stock-text"> স্টকে আছে (35টি)</div>
               <div class="card-price-compact">
  ৳৪৯০
@@ -3858,7 +3877,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">অর্গানিক ফুড</div>
               <h4 class="card-title-compact" title="শ্রীমঙ্গলের প্রিমিয়াম ব্ল্যাক ও অর্গানিক গ্রিন টি (৪০০ গ্রাম)">শ্রীমঙ্গলের প্রিমিয়াম ব্ল্যাক ও অর্গানিক গ্রিন টি (৪০০ গ্রাম)</h4>
-              <div class="card-rating-line"> (79)</div>
+              <div class="card-rating-line">★★★★★ (79)</div>
               <div class="card-stock-text"> স্টকে আছে (30টি)</div>
               <div class="card-price-compact">
  ৳৩৬০
@@ -3882,7 +3901,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">চাল ও খাদ্য</div>
               <h4 class="card-title-compact" title="দিনাজপুরের সুগন্ধি প্রিমিয়াম কাটারিভোগ চাল (৫ কেজি)">দিনাজপুরের সুগন্ধি প্রিমিয়াম কাটারিভোগ চাল (৫ কেজি)</h4>
-              <div class="card-rating-line"> (89)</div>
+              <div class="card-rating-line">★★★★★ (89)</div>
               <div class="card-stock-text"> স্টকে আছে (40টি)</div>
               <div class="card-price-compact">
  ৳৫৯০
@@ -3906,7 +3925,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">অর্গানিক ফুড</div>
               <h4 class="card-title-compact" title="ঐতিহ্যবাহী খাঁটি সরিষার তেলের কাঁচা আমের আচার (৫০০ গ্রাম)">ঐতিহ্যবাহী খাঁটি সরিষার তেলের কাঁচা আমের আচার (৫০০ গ্রাম)</h4>
-              <div class="card-rating-line"> (54)</div>
+              <div class="card-rating-line">★★★★★ (54)</div>
               <div class="card-stock-text"> স্টকে আছে (25টি)</div>
               <div class="card-price-compact">
  ৳২৮০
@@ -3930,7 +3949,7 @@
             <div class="card-body-compact">
               <div class="card-category-tag">অর্গানিক ফুড</div>
               <h4 class="card-title-compact" title="সার্টিফাইড প্রিমিয়াম অর্গানিক ওয়েলনেস গিফট হ্যাম্পার">সার্টিফাইড প্রিমিয়াম অর্গানিক ওয়েলনেস গিফট হ্যাম্পার</h4>
-              <div class="card-rating-line"> (39)</div>
+              <div class="card-rating-line">★★★★★ (39)</div>
               <div class="card-stock-text"> স্টকে আছে (12টি)</div>
               <div class="card-price-compact">
  ৳২,৪৫০
@@ -3980,13 +3999,13 @@
         <!-- ইমেজ ও ভিডিও গ্যালারি -->
         <div class="gallery-col">
           <div class="main-detail-img">
-            <img loading="lazy" decoding="async" id="detailMainImg" src="" alt="পণ্যের ছবি" onclick="openImageZoomModal()" title="ক্লিক করে বড় করে দেখুন">
+            <img loading="lazy" decoding="async" id="detailMainImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="পণ্যের ছবি" onclick="openImageZoomModal()" title="ক্লিক করে বড় করে দেখুন">
             
             <button id="zoomImageBadgeBtn" onclick="openImageZoomModal()" title="ফুলস্ক্রিন জুম প্রিভিউ" style="position: absolute; top: 14px; right: 14px; background: rgba(255,255,255,0.95); color: #0B2B24; border: 1.5px solid #CBD5E1; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.12); z-index: 10; display: flex; align-items: center; gap: 5px;">
-              <span></span> <span>জুম দেখুন</span>
+              <span>🔍</span> <span>জুম দেখুন</span>
             </button>
             <button id="videoToggleBadgeBtn" onclick="toggleDetailVideoMode()" style="display: none; position: absolute; bottom: 14px; right: 14px; background: rgba(11,43,36,0.92); color: white; border: 1.5px solid #FA8C16; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 10; align-items: center; gap: 6px;">
-              <span></span> <span id="videoBadgeText">শর্ট প্রমো ভিডিও (HD)</span>
+              <span>▶️</span> <span id="videoBadgeText">শর্ট প্রমো ভিডিও (HD)</span>
             </button>
           </div>
           <div class="thumbnail-row" id="detailThumbnails">
@@ -3998,23 +4017,23 @@
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
               <span style="font-weight: 800; font-size: 13.5px; color: #0B2B24; display: flex; align-items: center; gap: 6px;">
                 <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #52C41A; box-shadow: 0 0 8px #52C41A;"></span>
- ভিডিও প্রোডাক্ট রিভিউ ও সত্যতা যাচাই
+                ভিডিও প্রোডাক্ট রিভিউ ও সত্যতা যাচাই
               </span>
               <span style="font-size: 11px; font-weight: 800; color: #FA8C16; background: rgba(250,140,22,0.12); padding: 3px 8px; border-radius: 12px; border: 1px solid rgba(250,140,22,0.3);">
- অরিজিনাল ভিডিও রিভিউ (৭.৫ সেকেন্ড)
+                অরিজিনাল ভিডিও রিভিউ (৭.৫ সেকেন্ড)
               </span>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; font-size: 11.5px; text-align: center;">
               <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 7px 4px;">
-                <div style="font-weight: 800; color: #0B2B24;"> ধাপ ১</div>
+                <div style="font-weight: 800; color: #0B2B24;">📦 ধাপ ১</div>
                 <div style="color: #64748B; font-size: 11px; margin-top: 2px;">আনবক্সিং ও প্যাকেজিং</div>
               </div>
               <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 7px 4px;">
-                <div style="font-weight: 800; color: #0B2B24;"> ধাপ ২</div>
+                <div style="font-weight: 800; color: #0B2B24;">🔎 ধাপ ২</div>
                 <div style="color: #64748B; font-size: 11px; margin-top: 2px;">হাতে টেক্সচার যাচাই</div>
               </div>
               <div style="background: #F0FDF4; border: 1.5px solid #86EFAC; border-radius: 8px; padding: 7px 4px;">
-                <div style="font-weight: 800; color: #166534;"> ধাপ ৩</div>
+                <div style="font-weight: 800; color: #166534;">✅ ধাপ ৩</div>
                 <div style="color: #15803D; font-size: 11px; margin-top: 2px;">১০০% খাঁটি নিশ্চয়তা</div>
               </div>
             </div>
@@ -4027,15 +4046,15 @@
         <!-- তথ্য ও ভ্যারিয়েন্ট -->
         <div class="detail-info-col">
           <div style="font-size: 13px; color: #0B2B24; font-weight: 800; text-transform: uppercase;" id="detailCategoryBadge">
- ১০০% প্রাকৃতিক ও খাঁটি
+            🌿 ১০০% প্রাকৃতিক ও খাঁটি
           </div>
           <h1 class="detail-title" id="detailTitle"></h1>
           
           <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
-            <span style="color: #F59E0B; font-size: 16px;" id="detailStars"></span>
+            <span style="color: #F59E0B; font-size: 16px;" id="detailStars">★★★★★</span>
             <span style="font-size: 14px; color: var(--text-muted);" id="detailReviewCount">(১২০ জন সন্তুষ্ট ক্রেতা)</span>
             <span style="background: #ECFDF5; color: var(--success); font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px;" id="detailStockBadge">
- স্টকে আছে
+              ✅ স্টকে আছে
             </span>
           </div>
 
@@ -4045,7 +4064,7 @@
               <span class="detail-orig-price" id="detailOriginalPrice">৳০</span>
             </div>
             <div style="background: #ECFDF5; color: #0B2B24; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 6px; border: 1px solid #A7F3D0;">
- ১০০% খাঁটি মানের নিশ্চয়তা
+              🛡️ ১০০% খাঁটি মানের নিশ্চয়তা
             </div>
           </div>
 
@@ -4053,7 +4072,7 @@
           <div class="variant-section" id="variantSection">
             <div class="variant-header">
               <label style="font-weight: 700; font-size: 15px; color: var(--text-main);" id="variantLabel">সাইজ বা ওজন নির্বাচন করুন:</label>
-              <span class="size-guide-trigger" id="sizeGuideBtn" onclick="openSizeGuideModal()"> সাইজ চার্ট দেখুন</span>
+              <span class="size-guide-trigger" id="sizeGuideBtn" onclick="openSizeGuideModal()">📏 সাইজ চার্ট দেখুন</span>
             </div>
             <div class="pill-group" id="variantPills"></div>
           </div>
@@ -4070,16 +4089,16 @@
 
           <!-- ক্রয় ও কার্ট বাটন -->
           <div class="detail-actions">
-            <button class="btn-detail-buy" onclick="handleDetailBuyNow()"> এখনই অর্ডার করুন (Buy Now)</button>
-            <button class="btn-detail-cart" onclick="handleDetailAddToCart()"> কার্টে যোগ করুন</button>
+            <button class="btn-detail-buy" onclick="handleDetailBuyNow()">⚡ এখনই অর্ডার করুন (Buy Now)</button>
+            <button class="btn-detail-cart" onclick="handleDetailAddToCart()">🛒 কার্টে যোগ করুন</button>
           </div>
 
           <!-- সুবিধা ও নিশ্চয়তা -->
           <div style="margin-top: 30px; border-top: 1px solid var(--border); padding-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 13px;">
-            <div> ক্যাশ অন ডেলিভারি সুবিধা</div>
-            <div> ৭ দিনের সহজ রিপ্লেসমেন্ট গ্যারান্টি</div>
-            <div> নিরাপদ ডিজিটাল পেমেন্ট</div>
-            <div> ১০০% নিজস্ব তত্ত্বাবধানে প্রস্তুত</div>
+            <div>🚚 ক্যাশ অন ডেলিভারি সুবিধা</div>
+            <div>🛡️ ৭ দিনের সহজ রিপ্লেসমেন্ট গ্যারান্টি</div>
+            <div>💳 নিরাপদ ডিজিটাল পেমেন্ট</div>
+            <div>🌿 ১০০% নিজস্ব তত্ত্বাবধানে প্রস্তুত</div>
           </div>
         </div>
       </div>
@@ -4088,13 +4107,13 @@
       <div class="product-description-box" style="margin-top: 40px; background: white; border: 1.5px solid #E2E8F0; border-radius: 18px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.03);">
         <div class="section-tab-nav" style="display: flex; gap: 15px; border-bottom: 2px solid #E2E8F0; margin-bottom: 25px; flex-wrap: wrap;">
           <div class="tab-btn active" onclick="switchDetailTab('desc', this)" style="padding: 12px 20px; font-size: 15.5px; font-weight: 800; cursor: pointer; border-bottom: 3px solid #0B2B24; margin-bottom: -2px; color: #0B2B24; display: flex; align-items: center; gap: 6px;">
-            <span></span> পণ্যের পূর্ণ বিবরণ ও উপকারিতা
+            <span>📋</span> পণ্যের পূর্ণ বিবরণ ও উপকারিতা
           </div>
           <div class="tab-btn" onclick="switchDetailTab('reviews', this)" style="padding: 12px 20px; font-size: 15.5px; font-weight: 800; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; color: #64748B; display: flex; align-items: center; gap: 6px;">
             <span>⭐</span> ক্রেতাদের রিভিউ ও রেটিং (<span id="tabReviewCount">১২৮</span>)
           </div>
           <div class="tab-btn" onclick="switchDetailTab('delivery', this)" style="padding: 12px 20px; font-size: 15.5px; font-weight: 800; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; color: #64748B; display: flex; align-items: center; gap: 6px;">
-            <span></span> ডেলিভারি ও রিটার্ন পলিসি
+            <span>🚚</span> ডেলিভারি ও রিটার্ন পলিসি
           </div>
         </div>
 
@@ -4115,7 +4134,7 @@
             <!-- Card 1: Dhaka Express (Cyan/Sky) -->
             <div style="background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%); border: 1.5px solid #38BDF8; border-radius: 14px; padding: 18px; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.08);">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
-                <span style="font-size: 26px;"></span>
+                <span style="font-size: 26px;">🚀</span>
                 <span style="background: #0284C7; color: white; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 20px;">২৪ ঘণ্টা এক্সপ্রেস</span>
               </div>
               <h4 style="font-size: 15.5px; font-weight: 800; color: #0369A1; margin-bottom: 6px;">ঢাকা সিটিতে সুপারফাস্ট ডেলিভারি</h4>
@@ -4126,7 +4145,7 @@
             <!-- Card 2: Nationwide Courier (Emerald) -->
             <div style="background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border: 1.5px solid #34D399; border-radius: 14px; padding: 18px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.08);">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
-                <span style="font-size: 26px;"></span>
+                <span style="font-size: 26px;">🚚</span>
                 <span style="background: #059669; color: white; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 20px;">সমগ্র বাংলাদেশ</span>
               </div>
               <h4 style="font-size: 15.5px; font-weight: 800; color: #065F46; margin-bottom: 6px;">কুরিয়ার নেটওয়ার্ক ও ক্যাশ অন ডেলিভারি</h4>
@@ -4137,7 +4156,7 @@
             <!-- Card 3: 7 Days Instant Return (Amber/Orange) -->
             <div style="background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%); border: 1.5px solid #FBBF24; border-radius: 14px; padding: 18px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.08);">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
-                <span style="font-size: 26px;"></span>
+                <span style="font-size: 26px;">🔄</span>
                 <span style="background: #D97706; color: white; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 20px;">৭ দিনের গ্যারান্টি</span>
               </div>
               <h4 style="font-size: 15.5px; font-weight: 800; color: #92400E; margin-bottom: 6px;">হাতে পেয়ে চেক করে রিটার্ন</h4>
@@ -4148,7 +4167,7 @@
             <!-- Card 4: 100% Moneyback Guarantee (Indigo/Purple) -->
             <div style="background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%); border: 1.5px solid #818CF8; border-radius: 14px; padding: 18px; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.08);">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
-                <span style="font-size: 26px;"></span>
+                <span style="font-size: 26px;">💰</span>
                 <span style="background: #4F46E5; color: white; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 20px;">১০০% রিফান্ড</span>
               </div>
               <h4 style="font-size: 15.5px; font-weight: 800; color: #3730A3; margin-bottom: 6px;">বিশুদ্ধতার নিশ্চয়তা ও মানিব্যাক</h4>
@@ -4160,7 +4179,7 @@
           <!-- 3-Step Return Process Timeline -->
           <div style="background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 14px; padding: 20px 24px;">
             <h4 style="font-size: 15px; font-weight: 800; color: #0F172A; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
-              <span></span> সহজ ৩-ধাপের রিটার্ন ও রিপ্লেসমেন্ট নির্দেশিকা:
+              <span>🔄</span> সহজ ৩-ধাপের রিটার্ন ও রিপ্লেসমেন্ট নির্দেশিকা:
             </h4>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
               <div style="display: flex; gap: 12px; align-items: flex-start;">
@@ -4184,7 +4203,7 @@
 
     <!-- অর্ডার সম্পন্ন স্ক্রিন -->
     <div id="order-success-view">
-      <div class="success-icon"></div>
+      <div class="success-icon">✅</div>
       <h2 style="color: #0B2B24; font-size: 26px; font-weight: 800; margin-bottom: 10px;">অভিনন্দন! আপনার অর্ডারটি গৃহীত হয়েছে</h2>
       <p style="color: var(--text-muted); font-size: 15px; margin-bottom: 25px;">আপনার অর্ডারটি সফলভাবে আমাদের সার্ভারে সংরক্ষিত হয়েছে। শীঘ্রই কাস্টমার কেয়ার প্রতিনিধি যোগাযোগ করবেন।</p>
       
@@ -4208,7 +4227,19 @@
       </div>
 
       <div id="successOnlinePayContainer" style="display: none; max-width: 520px; margin: 0 auto 18px;">
-        <a id="successOnlinePayBtn" href="#" target="_blank" rel="noopener" style="display: inline-block; background: #059669; color: white; padding: 12px 24px; border-radius: 8px; font-weight: 800; text-decoration: none;"> অনলাইন পেমেন্ট সম্পন্ন করুন (SSLCommerz)</a>
+        <a id="successOnlinePayBtn" href="#" target="_blank" rel="noopener" style="display: inline-block; background: #059669; color: white; padding: 12px 24px; border-radius: 8px; font-weight: 800; text-decoration: none;">💳 অনলাইন পেমেন্ট সম্পন্ন করুন (SSLCommerz)</a>
+      </div>
+
+      <div id="successWhatsappPaymentBox" style="display: none; max-width: 540px; margin: 0 auto 20px; background: #ECFDF5; border: 1.5px solid #10B981; border-radius: 12px; padding: 16px; text-align: left;">
+        <div style="font-size: 14.5px; font-weight: 800; color: #065F46; margin-bottom: 6px;">💬 বিকাশ / নগদ / রকেট পেমেন্ট নিশ্চিতকরণ (WhatsApp)</div>
+        <p style="font-size: 13px; color: #334155; line-height: 1.6; margin: 0 0 10px 0;">
+          অনুগ্রহ করে নিচের নম্বরে পেমেন্ট পাঠিয়ে আপনার <strong>Transaction ID (TrxID)</strong> আমাদের WhatsApp-এ পাঠান। যাচাই করার পর অর্ডারটি <strong>Confirmed</strong> করা হবে।
+          <br><strong>পেমেন্ট / WhatsApp নম্বর:</strong> <span id="successWhatsappNumber" style="color:#065F46;">+880 1613-295859</span>
+        </p>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <input type="text" id="whatsappTrxIdInput" placeholder="Transaction ID লিখুন (ঐচ্ছিক, যেমন: BKA9X21...)" style="flex: 1; min-width: 210px; padding: 9px 12px; border: 1px solid #A7F3D0; border-radius: 8px; font-size: 13px;">
+          <a id="successWhatsappConfirmBtn" href="#" target="_blank" rel="noopener" onclick="updateWhatsappConfirmLink()" style="background: #16A34A; color: white; padding: 10px 18px; border-radius: 8px; font-weight: 800; text-decoration: none; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px;">📲 WhatsApp-এ TrxID পাঠান</a>
+        </div>
       </div>
 
       <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
@@ -4248,9 +4279,9 @@
   <!-- উচ্চ-রেজোলিউশন প্রোডাক্ট ইমেজ জুম ও প্রিভিউ মোডাল (Lightbox) -->
   <div class="modal-backdrop" id="imageZoomModal" onclick="if(event.target===this)closeImageZoomModal()" style="display: none; position: fixed; inset: 0; background: rgba(11, 15, 25, 0.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 10000; align-items: center; justify-content: center; padding: 20px;">
     <div style="position: relative; max-width: 94vw; max-height: 94vh; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-      <button onclick="closeImageZoomModal()" style="position: absolute; top: -45px; right: 0; background: rgba(255,255,255,0.2); color: white; border: none; font-size: 24px; line-height: 1; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s;"></button>
+      <button onclick="closeImageZoomModal()" style="position: absolute; top: -45px; right: 0; background: rgba(255,255,255,0.2); color: white; border: none; font-size: 24px; line-height: 1; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s;">&times;</button>
       <div style="background: #FFFFFF; border-radius: 16px; padding: 12px; box-shadow: 0 25px 60px rgba(0,0,0,0.6); max-width: 100%; max-height: 85vh; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-        <img loading="lazy" decoding="async" id="zoomModalImg" src="" alt="High Resolution Product View" style="max-width: 88vw; max-height: 78vh; object-fit: contain; border-radius: 10px;">
+        <img loading="lazy" decoding="async" id="zoomModalImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="High Resolution Product View" style="max-width: 88vw; max-height: 78vh; object-fit: contain; border-radius: 10px;">
       </div>
       <div style="margin-top: 14px; color: #E2E8F0; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center;">
         <span id="zoomModalTitle">উচ্চ-রেজোলিউশন ৮কে প্রিভিউ</span>
@@ -4277,9 +4308,9 @@
     <div class="drawer-options">
       <div class="option-title">ডেলিভারি এরিয়া নির্বাচন করুন:</div>
       <div class="radio-row">
-        <label><input type="radio" name="deliveryArea" value="70" checked onchange="recalculateCart()"> ঢাকার ভেতরে (৳৭০)</label>
-        <label><input type="radio" name="deliveryArea" value="120" onchange="recalculateCart()"> ঢাকার সাব-এরিয়া (সাভার/গাজীপুর) (৳১২০)</label>
-        <label><input type="radio" name="deliveryArea" value="170" onchange="recalculateCart()"> ঢাকার বাইরে সমগ্র বাংলাদেশ (৳১৭০)</label>
+        <label><input type="radio" name="deliveryArea" value="70" checked onchange="recalculateCart()"> <span id="drawerZoneLabelInside">ঢাকার ভেতরে (৳৭০)</span></label>
+        <label><input type="radio" name="deliveryArea" value="120" onchange="recalculateCart()"> <span id="drawerZoneLabelSuburb">ঢাকার সাব-এরিয়া (সাভার/গাজীপুর) (৳১২০)</span></label>
+        <label><input type="radio" name="deliveryArea" value="170" onchange="recalculateCart()"> <span id="drawerZoneLabelOutside">ঢাকার বাইরে সমগ্র বাংলাদেশ (৳১৭০)</span></label>
       </div>
 
       <div class="option-title" style="margin-top: 12px;">পেমেন্ট মেথড নির্বাচন:</div>
@@ -4289,7 +4320,7 @@
       </div>
 
       <div id="onlineDiscountNoticeBox" style="background: #ECFDF5; border: 1px solid #10B981; border-radius: 8px; padding: 10px 12px; margin-top: 10px; font-size: 13px; color: #065F46; font-weight: bold;">
- অভিনন্দন! অনলাইনে অগ্রিম পেমেন্টে ৩% নগদ ছাড় প্রযোজ্য হয়েছে।
+        🎉 অভিনন্দন! অনলাইনে অগ্রিম পেমেন্টে ৩% নগদ ছাড় প্রযোজ্য হয়েছে।
       </div>
 
       <div class="option-title" style="margin-top: 14px;">কুপন কোড (যদি থাকে):</div>
@@ -4327,7 +4358,7 @@
       </div>
 
       <button class="btn-checkout-drawer" onclick="openCheckoutModal()">
- অর্ডার সম্পন্ন করুন (Proceed to Checkout)
+        🛒 অর্ডার সম্পন্ন করুন (Proceed to Checkout)
       </button>
     </div>
   </div>
@@ -4337,7 +4368,7 @@
     <div class="checkout-card">
       <span class="modal-close" onclick="closeCheckoutModal()">&times;</span>
       <h3 style="color: #0B2B24; font-size: 22px; font-weight: 800; margin-bottom: 12px;">
- অর্ডার নিশ্চিতকরণ ও শিপিং তথ্য
+        🚚 অর্ডার নিশ্চিতকরণ ও শিপিং তথ্য
       </h3>
 
       <div style="background: #FEF3C7; border: 1px solid #FDE68A; color: #92400E; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; font-weight: bold; display: flex; align-items: center; justify-content: space-between;">
@@ -4378,9 +4409,9 @@
 
         <div class="payment-method-selector">
           <div class="pay-card active" id="payCardOnline" onclick="selectCheckoutPayment('online')">
-            <h5> অনলাইন পেমেন্ট (SSLCommerz)</h5>
-            <span>৩% নগদ ছাড় ও নিশ্চিত ডেলিভারি</span>
-            <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">বিকাশ | নগদ | রকেট | কার্ড</div>
+            <h5>💳 বিকাশ / নগদ / রকেট</h5>
+            <span>৩% নগদ ছাড় (WhatsApp-এ TrxID দিন)</span>
+            <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">বিকাশ | নগদ | রকেট (ভবিষ্যতে SSLCommerz)</div>
           </div>
           <div class="pay-card" id="payCardCOD" onclick="selectCheckoutPayment('cod')">
             <h5> ক্যাশ অন ডেলিভারি</h5>
@@ -4390,7 +4421,7 @@
         </div>
 
         <div id="checkoutDiscountBanner" style="background: #ECFDF5; border: 1px solid #10B981; border-radius: 8px; padding: 10px 14px; margin-bottom: 15px; font-size: 13px; color: #065F46; font-weight: bold;">
- আপনি অনলাইন পেমেন্ট নির্বাচন করেছেন: ৩% অতিরিক্ত নগদ ছাড় প্রযোজ্য হয়েছে!
+          🎉 আপনি অনলাইন পেমেন্ট নির্বাচন করেছেন: ৩% নগদ ছাড়! অর্ডার সাবমিটের পর WhatsApp-এ Transaction ID পাঠালে অর্ডার কনফার্ম হবে।
         </div>
 
         <div style="background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 15px;">
@@ -4506,12 +4537,7 @@
  if (window.__API_BASE__) return String(window.__API_BASE__).replace(/\/+$/, '');
  const savedBase = localStorage.getItem('organic_api_base');
  if (savedBase) return String(savedBase).replace(/\/+$/, '');
- const host = window.location.hostname;
- const port = window.location.port;
  if (window.location.protocol === 'file:') return 'http://localhost:5000';
- if ((host === 'localhost' || host === '127.0.0.1') && port !== '5000') {
- return `http://${host}:5000`;
-      }
  return '';
     })();
     // ১৮টি খাঁটি ও প্রিমিয়াম পণ্যের ডাটাবেজ
@@ -4535,7 +4561,7 @@
     "stock": 24,
     "threshold": 5,
     "weightKg": 0.5,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 142,
     "images": [
       "images/honey.jpg",
@@ -4596,7 +4622,7 @@
     "stock": 14,
     "threshold": 5,
     "weightKg": 0.5,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 48,
     "images": [
       "images/hill_honey.jpg",
@@ -4657,7 +4683,7 @@
     "stock": 20,
     "threshold": 5,
     "weightKg": 1,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 167,
     "images": [
       "images/honey_nuts_combo.jpg",
@@ -4712,7 +4738,7 @@
     "stock": 15,
     "threshold": 5,
     "weightKg": 0.5,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 164,
     "images": [
       "images/ghee.jpg",
@@ -4778,7 +4804,7 @@
     "stock": 25,
     "threshold": 5,
     "weightKg": 1,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 190,
     "images": [
       "images/mustard_oil.jpg",
@@ -4845,7 +4871,7 @@
     "stock": 30,
     "threshold": 5,
     "weightKg": 0.25,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 88,
     "images": [
       "images/kalijira.jpg",
@@ -4905,7 +4931,7 @@
     "stock": 30,
     "threshold": 5,
     "weightKg": 0.3,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 77,
     "images": [
       "images/coconut_oil.jpg",
@@ -4965,7 +4991,7 @@
     "stock": 20,
     "threshold": 5,
     "weightKg": 1,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 110,
     "images": [
       "images/dates.jpg",
@@ -5033,7 +5059,7 @@
     "stock": 22,
     "threshold": 5,
     "weightKg": 1,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 94,
     "images": [
       "images/saudi_maryam_dates.jpg",
@@ -5095,7 +5121,7 @@
     "stock": 35,
     "threshold": 8,
     "weightKg": 1,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 189,
     "images": [
       "images/ajwa_dates_vip.jpg",
@@ -5157,7 +5183,7 @@
     "stock": 40,
     "threshold": 8,
     "weightKg": 0.4,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 76,
     "images": [
       "images/lungi_bangladesh.jpg",
@@ -5212,7 +5238,7 @@
     "stock": 15,
     "threshold": 5,
     "weightKg": 0.45,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 52,
     "images": [
       "images/panjabi_royal_blue.jpg",
@@ -5277,7 +5303,7 @@
     "stock": 30,
     "threshold": 6,
     "weightKg": 0.4,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 41,
     "images": [
       "images/lungi_check.jpg",
@@ -5331,7 +5357,7 @@
     "stock": 22,
     "threshold": 5,
     "weightKg": 0.5,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 65,
     "images": [
       "images/nuts.jpg",
@@ -5396,7 +5422,7 @@
     "stock": 35,
     "threshold": 5,
     "weightKg": 0.25,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 62,
     "images": [
       "images/spices.jpg",
@@ -5455,7 +5481,7 @@
     "stock": 30,
     "threshold": 5,
     "weightKg": 0.4,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 79,
     "images": [
       "images/tea.jpg",
@@ -5514,7 +5540,7 @@
     "stock": 40,
     "threshold": 5,
     "weightKg": 5,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 89,
     "images": [
       "images/rice.jpg",
@@ -5573,7 +5599,7 @@
     "stock": 25,
     "threshold": 5,
     "weightKg": 0.5,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 54,
     "images": [
       "images/pickles.jpg",
@@ -5632,7 +5658,7 @@
     "stock": 12,
     "threshold": 5,
     "weightKg": 2,
-    "rating": "",
+    "rating": "★★★★★",
     "reviewCount": 39,
     "images": [
       "images/organic.jpg",
@@ -5671,6 +5697,7 @@
  let cartItems = [];
  let wishlistItems = [];
  let appliedCoupon = null;
+ let appliedCouponData = null;
  let timerSeconds = 600;
 
  let currentHeroSlide = 0;
@@ -5712,6 +5739,23 @@
       }
     }
 
+ async function syncHeaderCustomerAuth() {
+ try {
+ const res = await fetch(API_BASE + '/api/auth/me', { credentials: 'include' });
+ const data = await res.json().catch(() => null);
+ const link = document.getElementById('headerSignInLink');
+ const label = document.getElementById('headerSignInText');
+ if (data && data.authenticated && data.user) {
+ localStorage.setItem('cust_user', JSON.stringify(data.user));
+ if (label) label.textContent = data.user.name || 'Account';
+ if (link) link.title = `Signed in as ${data.user.name || data.user.phone || data.user.email}`;
+        } else {
+ localStorage.removeItem('cust_user');
+ if (label) label.textContent = 'Sign In';
+        }
+      } catch (e) {}
+    }
+
  window.addEventListener('DOMContentLoaded', async () => {
  loadCartFromStorage();
  renderAllProductSections();
@@ -5724,6 +5768,7 @@
  initSearchListeners();
 
  await hydrateCatalogFromBackend();
+ syncHeaderCustomerAuth();
 
  const urlParams = new URLSearchParams(window.location.search);
  const prodParam = urlParams.get('product');
@@ -6187,7 +6232,7 @@
  grid.innerHTML = results.map(p => createProductCardHTML(p)).join('');
  initCardVideoObserver();
           } else {
- grid.innerHTML = '<div style="grid-column: 1/-1; padding: 60px 20px; text-align: center; color: #64748B; font-size: 16px; background: #F8FAFC; border-radius: 12px; border: 1px dashed #CBD5E1;">দুঃখিত, "' + rawQuery + '" সংক্রান্ত কোনো পণ্য পাওয়া যায়নি। মধু, ঘি, খেজুর, বা তেল লিখে সার্চ করুন।</div>';
+ grid.innerHTML = '<div style="grid-column: 1/-1; padding: 60px 20px; text-align: center; color: #64748B; font-size: 16px; background: #F8FAFC; border-radius: 12px; border: 1px dashed #CBD5E1;">দুঃখিত, "' + escapeHTML(rawQuery) + '" সংক্রান্ত কোনো পণ্য পাওয়া যায়নি। মধু, ঘি, খেজুর, বা তেল লিখে সার্চ করুন।</div>';
           }
         }
       }
@@ -6316,6 +6361,22 @@
  priceDisplay.innerText = `৳${totalPrice.toLocaleString('bn-BD')}`;
         }
       }
+ const origEl = document.getElementById('detailOriginalPrice');
+ if (origEl && currentSelectedProduct) {
+ const basePrice = Number(currentSelectedProduct.price || 0);
+ const baseOrig = Number(currentSelectedProduct.originalPrice || 0);
+ let scaledOrig = baseOrig;
+ if (basePrice > 0 && baseOrig > basePrice && unitPrice > 0) {
+ scaledOrig = Math.round(unitPrice * (baseOrig / basePrice));
+        }
+ const totalOrig = scaledOrig * qty;
+ if (totalOrig > totalPrice) {
+ origEl.style.display = 'inline';
+ origEl.innerText = `৳${totalOrig.toLocaleString('bn-BD')}`;
+        } else {
+ origEl.style.display = 'none';
+        }
+      }
     }
 
  function openProductDetails(productId) {
@@ -6326,23 +6387,22 @@
  document.getElementById('detailBreadcrumbCategory').innerText = product.category === 'fashion' ? 'ফ্যাশন' : 'অর্গানিক ফুড';
  document.getElementById('detailBreadcrumbTitle').innerText = product.title;
  document.getElementById('detailTitle').innerText = product.title;
- document.getElementById('detailStars').innerText = product.rating;
- document.getElementById('detailReviewCount').innerText = `(${product.reviewCount} জন সন্তুষ্ট ক্রেতা)`;
+ document.getElementById('detailStars').innerText = product.rating || '★★★★★';
+ document.getElementById('detailReviewCount').innerText = `(${product.reviewCount || 0} জন সন্তুষ্ট ক্রেতা)`;
  document.getElementById('detailStockBadge').innerText = ` স্টকে আছে (${product.stock}টি অবশিষ্ট)`;
- document.getElementById('detailOriginalPrice').innerText = `৳${product.originalPrice.toLocaleString('bn-BD')}`;
+ document.getElementById('detailOriginalPrice').innerText = `৳${Number(product.originalPrice || product.price || 0).toLocaleString('bn-BD')}`;
  const mainImg = document.getElementById('detailMainImg');
  const mainVid = document.getElementById('detailMainVideo');
  const vidBtn = document.getElementById('videoToggleBadgeBtn');
 
- if (product.video) {
+ const imgs = Array.isArray(product.images) && product.images.length ? product.images : (product.img ? [product.img] : ['images/honey.jpg']);
+ if (product.video && mainVid) {
  mainImg.style.display = 'none';
- if (mainVid) {
  mainVid.style.display = 'block';
  mainVid.src = product.video;
  mainVid.currentTime = 0;
  mainVid.muted = true;
  mainVid.play().catch(e => console.log('Autoplay muted:', e));
-        }
  if (vidBtn) {
  vidBtn.style.display = 'flex';
  document.getElementById('videoBadgeText').innerText = 'ছবি দেখুন';
@@ -6360,7 +6420,12 @@
  if (guide) guide.style.display = 'none';
       }
 
- document.getElementById('detailMainImg').src = product.images[0];
+ mainImg.onerror = function() {
+ if (this.src !== window.location.origin + '/images/honey.jpg') {
+ this.src = 'images/honey.jpg';
+        }
+      };
+ mainImg.src = imgs[0];
 
       // রিসেট কোয়ান্টিটি
  const qtyInput = document.getElementById('detailQtyInput');
@@ -6370,7 +6435,7 @@
  const thumbRow = document.getElementById('detailThumbnails');
  thumbRow.innerHTML = '';
 
- if (product.video) {
+ if (product.video && mainVid) {
  const vidThumb = document.createElement('div');
  vidThumb.className = 'thumbnail-box video-thumb-badge active';
  vidThumb.style.background = '#0B2B24';
@@ -6395,10 +6460,10 @@
  thumbRow.appendChild(vidThumb);
       }
 
- product.images.forEach((imgUrl, i) => {
+ imgs.forEach((imgUrl, i) => {
  const thumb = document.createElement('div');
- thumb.className = `thumbnail-box ${i === 0 && !product.video ? 'active' : ''}`;
- thumb.innerHTML = `<img loading="lazy" decoding="async" src="${imgUrl}" alt="thumb">`;
+ thumb.className = `thumbnail-box ${i === 0 ? 'active' : ''}`;
+ thumb.innerHTML = `<img loading="eager" decoding="async" src="${imgUrl}" alt="thumb" onerror="this.src='images/honey.jpg'">`;
  thumb.onclick = () => {
  document.querySelectorAll('.thumbnail-box').forEach(t => t.classList.remove('active'));
  thumb.classList.add('active');
@@ -6416,11 +6481,12 @@
       // ভ্যারিয়েন্ট ও রিয়েল-টাইম প্রাইসিং সেট
  const variantPills = document.getElementById('variantPills');
  variantPills.innerHTML = '';
- selectedVariant = product.variants[0] || 'ডিফল্ট';
+ const safeVariants = (Array.isArray(product.variants) && product.variants.length) ? product.variants : [`স্ট্যান্ডার্ড (৳${Number(product.price || 0)})`];
+ selectedVariant = safeVariants[0];
  currentVariantPrice = extractPriceFromVariant(selectedVariant, product.price);
  updateDetailPriceDisplay();
 
- product.variants.forEach((v, idx) => {
+ safeVariants.forEach((v, idx) => {
  const pill = document.createElement('div');
  pill.className = `pill-item ${idx === 0 ? 'active' : ''}`;
  pill.innerText = v;
@@ -6466,34 +6532,34 @@
 
  if (cat === 'honey' || title.includes('মধু')) {
  benefits = [
-          { icon: '', title: 'রোগ প্রতিরোধ ক্ষমতা (ইমিউনিটি) বৃদ্ধি', desc: 'প্রাকৃতিক অ্যান্টিঅক্সিডেন্ট ও ফ্ল্যাভোনয়েড সমৃদ্ধ, যা শরীরের রোগ প্রতিরোধ ক্ষমতা বহুগুণ বাড়িয়ে মৌসুমী রোগবালাই প্রতিরোধ করে।' },
-          { icon: '', title: 'তাৎক্ষণিক শক্তি ও ক্লান্তি দূরীকরণ', desc: 'প্রাকৃতিক ফ্রুক্টোজ ও গ্লুকোজ রক্তের শর্করার ভারসাম্য বজায় রেখে শরীরকে দ্রুত সতেজ ও কর্মচঞ্চল করে তোলে।' },
-          { icon: '', title: 'হৃদযন্ত্র সুরক্ষা ও কোলেস্টেরল নিয়ন্ত্রণ', desc: 'রক্তের ক্ষতিকর এলডিএল কোলেস্টেরল কমাতে এবং ধমনী সুস্থ রাখতে গুরুত্বপূর্ণ ভূমিকা পালন করে।' },
-          { icon: '', title: 'হজম শক্তি বৃদ্ধি ও ঠান্ডায় উপশম', desc: 'গলা খুসখুস, শুষ্ক কাশি ও সর্দি-জ্বরে দ্রুত স্বস্তি দেয় এবং অন্ত্রের উপকারী ব্যাকটেরিয়া রক্ষা করে হজম ক্ষমতা বাড়ায়।' }
+          { icon: '🛡️', title: 'রোগ প্রতিরোধ ক্ষমতা (ইমিউনিটি) বৃদ্ধি', desc: 'প্রাকৃতিক অ্যান্টিঅক্সিডেন্ট ও ফ্ল্যাভোনয়েড সমৃদ্ধ, যা শরীরের রোগ প্রতিরোধ ক্ষমতা বহুগুণ বাড়িয়ে মৌসুমী রোগবালাই প্রতিরোধ করে।' },
+          { icon: '⚡', title: 'তাৎক্ষণিক শক্তি ও ক্লান্তি দূরীকরণ', desc: 'প্রাকৃতিক ফ্রুক্টোজ ও গ্লুকোজ রক্তের শর্করার ভারসাম্য বজায় রেখে শরীরকে দ্রুত সতেজ ও কর্মচঞ্চল করে তোলে।' },
+          { icon: '❤️', title: 'হৃদযন্ত্র সুরক্ষা ও কোলেস্টেরল নিয়ন্ত্রণ', desc: 'রক্তের ক্ষতিকর এলডিএল কোলেস্টেরল কমাতে এবং ধমনী সুস্থ রাখতে গুরুত্বপূর্ণ ভূমিকা পালন করে।' },
+          { icon: '🌿', title: 'হজম শক্তি বৃদ্ধি ও ঠান্ডায় উপশম', desc: 'গলা খুসখুস, শুষ্ক কাশি ও সর্দি-জ্বরে দ্রুত স্বস্তি দেয় এবং অন্ত্রের উপকারী ব্যাকটেরিয়া রক্ষা করে হজম ক্ষমতা বাড়ায়।' }
         ];
  usageText = "প্রতিদিন সকালে খালি পেটে ১-২ চামচ মধু হালকা গরম পানিতে মিশিয়ে অথবা লেবুর রসের সাথে নিয়মিত পান করতে পারেন।";
       } else if (cat === 'oil' || title.includes('তেল') || title.includes('ঘি')) {
  benefits = [
-          { icon: '', title: '১০০% কোল্ড প্রেসড ও স্বাস্থ্যকর ফ্যাটি এসিড', desc: 'কাঠের ঘানিতে কম তাপমাত্রায় ভাঙা, ফলে পুষ্টিগুণ, প্রাকৃতিক ঝাঁঝ ও সুবাস সম্পূর্ণ অটুট থাকে।' },
-          { icon: '', title: 'মস্তিষ্কের পুষ্টি ও স্নায়বিক শক্তি', desc: 'খাঁটি গাওয়া ঘি ও কালোজিরা তেল স্মৃতিশক্তি বৃদ্ধি, মস্তিষ্কের কার্যকারিতা ও মানসিক একাগ্রতা বাড়াতে সাহায্য করে।' },
-          { icon: '', title: 'হাড় ও জয়েন্টের সুস্থতা', desc: 'প্রাকৃতিক ভিটামিন এ, ডি, ই এবং কে হাড় মজবুত রাখে এবং শরীরের জয়েন্টগুলোর নমনীয়তা রক্ষা করে।' },
-          { icon: '', title: 'ত্বক ও চুলের প্রাকৃতিক সুরক্ষা', desc: 'অ্যান্টি-ইনফ্ল্যামেটরি উপাদান ত্বকের রুক্ষতা দূর করে এবং চুলে গভীর পুষ্টি জুগিয়ে চুল পড়া রোধ করে।' }
+          { icon: '💧', title: '১০০% কোল্ড প্রেসড ও স্বাস্থ্যকর ফ্যাটি এসিড', desc: 'কাঠের ঘানিতে কম তাপমাত্রায় ভাঙা, ফলে পুষ্টিগুণ, প্রাকৃতিক ঝাঁঝ ও সুবাস সম্পূর্ণ অটুট থাকে।' },
+          { icon: '🧠', title: 'মস্তিষ্কের পুষ্টি ও স্নায়বিক শক্তি', desc: 'খাঁটি গাওয়া ঘি ও কালোজিরা তেল স্মৃতিশক্তি বৃদ্ধি, মস্তিষ্কের কার্যকারিতা ও মানসিক একাগ্রতা বাড়াতে সাহায্য করে।' },
+          { icon: '💪', title: 'হাড় ও জয়েন্টের সুস্থতা', desc: 'প্রাকৃতিক ভিটামিন এ, ডি, ই এবং কে হাড় মজবুত রাখে এবং শরীরের জয়েন্টগুলোর নমনীয়তা রক্ষা করে।' },
+          { icon: '✨', title: 'ত্বক ও চুলের প্রাকৃতিক সুরক্ষা', desc: 'অ্যান্টি-ইনফ্ল্যামেটরি উপাদান ত্বকের রুক্ষতা দূর করে এবং চুলে গভীর পুষ্টি জুগিয়ে চুল পড়া রোধ করে।' }
         ];
  usageText = "রান্নায় স্বাস্থ্যকর তেলের বিকল্প হিসেবে অথবা প্রতিদিন রাতে ১ চামচ খাঁটি ঘি গরম ভাতে বা দুধে মিশিয়ে গ্রহণ করুন।";
       } else if (cat === 'dates' || title.includes('খেজুর') || cat === 'nuts' || title.includes('বাদাম')) {
  benefits = [
-          { icon: '', title: 'হিমোগ্লোবিন বৃদ্ধি ও রক্তস্বল্পতা রোধ', desc: 'প্রচুর পরিমাণে প্রাকৃতিক আয়রন ও ফলিক এসিড রয়েছে, যা দ্রুত রক্তের লোহিত কণিকা বৃদ্ধি করে রক্তস্বল্পতা দূর করে।' },
-          { icon: '', title: 'উচ্চমাত্রার ডায়েটরি ফাইবার ও পেট সুস্থতা', desc: 'কোষ্ঠকাঠিন্য দূর করে, হজম প্রক্রিয়া মসৃণ রাখে এবং দীর্ঘক্ষণ ক্ষুধা নিবারণ করে ওজন নিয়ন্ত্রণে সহায়তা করে।' },
-          { icon: '', title: 'হার্ট ভালো রাখা ও রক্তচাপ নিয়ন্ত্রণ', desc: 'উচ্চ পটাসিয়াম ও কম সোডিয়াম সমৃদ্ধ হওয়ায় এটি উচ্চ রক্তচাপ নিয়ন্ত্রণে এবং হৃদরোগের ঝুঁকি কমাতে অত্যন্ত কার্যকর।' },
-          { icon: '', title: 'শারীরিক সক্ষমতা ও নার্ভাস সিস্টেম উন্নয়ন', desc: 'ভিটামিন বি-কমপ্লেক্স এবং ম্যাগনেসিয়াম পেশির টান দূর করে স্নায়ুতন্ত্রকে শান্ত ও শক্তিশালী রাখে।' }
+          { icon: '🩸', title: 'হিমোগ্লোবিন বৃদ্ধি ও রক্তস্বল্পতা রোধ', desc: 'প্রচুর পরিমাণে প্রাকৃতিক আয়রন ও ফলিক এসিড রয়েছে, যা দ্রুত রক্তের লোহিত কণিকা বৃদ্ধি করে রক্তস্বল্পতা দূর করে।' },
+          { icon: '🌾', title: 'উচ্চমাত্রার ডায়েটরি ফাইবার ও পেট সুস্থতা', desc: 'কোষ্ঠকাঠিন্য দূর করে, হজম প্রক্রিয়া মসৃণ রাখে এবং দীর্ঘক্ষণ ক্ষুধা নিবারণ করে ওজন নিয়ন্ত্রণে সহায়তা করে।' },
+          { icon: '❤️', title: 'হার্ট ভালো রাখা ও রক্তচাপ নিয়ন্ত্রণ', desc: 'উচ্চ পটাসিয়াম ও কম সোডিয়াম সমৃদ্ধ হওয়ায় এটি উচ্চ রক্তচাপ নিয়ন্ত্রণে এবং হৃদরোগের ঝুঁকি কমাতে অত্যন্ত কার্যকর।' },
+          { icon: '⚡', title: 'শারীরিক সক্ষমতা ও নার্ভাস সিস্টেম উন্নয়ন', desc: 'ভিটামিন বি-কমপ্লেক্স এবং ম্যাগনেসিয়াম পেশির টান দূর করে স্নায়ুতন্ত্রকে শান্ত ও শক্তিশালী রাখে।' }
         ];
  usageText = "প্রতিদিন সকালে বা বিকেলে ৩-৫টি প্রিমিয়াম খেজুর সামান্য বাদামের সাথে চিবিয়ে খান। রমজানে ও শরীরচর্চার পর আদর্শ সুপারফুড।";
       } else {
  benefits = [
-          { icon: '', title: '১০০% বিশুদ্ধ ও প্রাকৃতিক কাঁচামাল', desc: 'কোনো ক্ষতিকর কেমিক্যাল বা প্রিজারভেটিভ ছাড়া সরাসরি বিশ্বস্ত খামার ও বাগান থেকে সংগৃহীত।' },
+          { icon: '🌿', title: '১০০% বিশুদ্ধ ও প্রাকৃতিক কাঁচামাল', desc: 'কোনো ক্ষতিকর কেমিক্যাল বা প্রিজারভেটিভ ছাড়া সরাসরি বিশ্বস্ত খামার ও বাগান থেকে সংগৃহীত।' },
           { icon: '⭐', title: 'প্রিমিয়াম কোয়ালিটি ও মান নিয়ন্ত্রণ', desc: 'প্রতিটি ব্যাচ নিজস্ব ল্যাবে ও দক্ষ কারিগরদের সরাসরি তত্ত্বাবধানে একাধিক ধাপে যাচাই করে প্রস্তুত করা।' },
-          { icon: '', title: 'আরামদায়ক ও দীর্ঘস্থায়ী ব্যবহার', desc: 'উৎকৃষ্ট মানের সেরা ফিনিশিং যা দৈনন্দিন ব্যবহারে আপনাকে সর্বোচ্চ তৃপ্তি ও স্বাস্থ্যকর অনুভূতি দেবে।' },
-          { icon: '', title: 'শতভাগ ভেজালমুক্তির নিশ্চয়তা', desc: 'কোনো কৃত্রিম ফ্লেভার বা রাসায়নিক নেই, শতভাগ স্বাস্থ্যসম্মত ও পরিবেশবান্ধব খাদ্যপণ্য।' }
+          { icon: '✨', title: 'আরামদায়ক ও দীর্ঘস্থায়ী ব্যবহার', desc: 'উৎকৃষ্ট মানের সেরা ফিনিশিং যা দৈনন্দিন ব্যবহারে আপনাকে সর্বোচ্চ তৃপ্তি ও স্বাস্থ্যকর অনুভূতি দেবে।' },
+          { icon: '🛡️', title: 'শতভাগ ভেজালমুক্তির নিশ্চয়তা', desc: 'কোনো কৃত্রিম ফ্লেভার বা রাসায়নিক নেই, শতভাগ স্বাস্থ্যসম্মত ও পরিবেশবান্ধব খাদ্যপণ্য।' }
         ];
       }
 
@@ -6501,7 +6567,7 @@
         <!-- মূল পরিচিতি ও গল্প -->
         <div style="background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 20px; margin-bottom: 24px;">
           <h4 style="font-size: 16px; font-weight: 800; color: #0B2B24; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
-            <span></span> পণ্যের বিস্তারিত পরিচিতি ও উৎস
+            <span>🌿</span> পণ্যের বিস্তারিত পরিচিতি ও উৎস
           </h4>
           <p style="font-size: 14.5px; line-height: 1.8; color: #334155; margin: 0;">
             ${product.description} আমরা কোনো প্রকার বাণিজ্যিক হিটিং, প্রসেসিং বা কৃত্রিম উপাদান ব্যবহার করি না। সরাসরি আদি উৎসস্থল থেকে সংগৃহীত হওয়ায় এর প্রাকৃতিক নির্যাস, পুষ্টিগুণ, আসল স্বাদ ও ঘ্রাণ শতভাগ অক্ষুণ্ণ থাকে।
@@ -6511,7 +6577,7 @@
         <!-- স্বাস্থ্য উপকারিতা ও পুষ্টিগুণের ৪টি গ্রিড কার্ড -->
         <div style="margin-bottom: 25px;">
           <h4 style="font-size: 16px; font-weight: 800; color: #0B2B24; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
-            <span></span> প্রধান স্বাস্থ্য উপকারিতা ও শারীরিক গুণাগুণ:
+            <span>💪</span> প্রধান স্বাস্থ্য উপকারিতা ও শারীরিক গুণাগুণ:
           </h4>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;">
             ${benefits.map(b => `
@@ -6529,28 +6595,28 @@
         <!-- ৪টি বিশুদ্ধতার ব্যাজ -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px;">
           <div style="background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 20px;"></span>
+            <span style="font-size: 20px;">🔬</span>
             <div>
               <div style="font-size: 12.5px; font-weight: 800; color: #065F46;">ল্যাব টেস্টে ১০০% খাঁটি</div>
               <div style="font-size: 11px; color: #047857;">${(typeof prod !== "undefined" ? prod : typeof product !== "undefined" ? product : {})?.category === "fashion" ? "১০০% খাঁটি সুতি ও রঙ পাকা গ্যারান্টি" : "১০০% খাঁটি ও প্রাকৃতিক মানের গ্যারান্টি"}</div>
             </div>
           </div>
           <div style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 20px;"></span>
+            <span style="font-size: 20px;">📦</span>
             <div>
               <div style="font-size: 12.5px; font-weight: 800; color: #1E40AF;">ফুড-গ্রেড এয়ারটাইট প্যাক</div>
               <div style="font-size: 11px; color: #1D4ED8;">সম্পূর্ণ নিরাপদ ও সিল করা জার</div>
             </div>
           </div>
           <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 20px;"></span>
+            <span style="font-size: 20px;">🌱</span>
             <div>
               <div style="font-size: 12.5px; font-weight: 800; color: #92400E;">১০০% র ও অর্গানিক</div>
               <div style="font-size: 11px; color: #B45309;">প্রাকৃতিক পুষ্টিগুণ সম্পূর্ণ অক্ষত</div>
             </div>
           </div>
           <div style="background: #FDF2F8; border: 1px solid #FBCFE8; border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 20px;"></span>
+            <span style="font-size: 20px;">🏡</span>
             <div>
               <div style="font-size: 12.5px; font-weight: 800; color: #9D174D;">সরাসরি নিজস্ব সোর্সিং</div>
               <div style="font-size: 11px; color: #BE185D;">মধ্যস্বত্বভোগী ছাড়া সর্বোচ্চ মান</div>
@@ -6559,16 +6625,16 @@
         </div>
 
         <!-- খাওয়ার নিয়ম ও সংরক্ষণ পদ্ধতি -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="detail-usage-storage-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
           <div style="background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 16px;">
             <h5 style="font-size: 14px; font-weight: 800; color: #0B2B24; margin: 0 0 6px 0; display: flex; align-items: center; gap: 6px;">
-              <span></span> খাওয়ার / ব্যবহারের সঠিক নিয়ম:
+              <span>🍽️</span> খাওয়ার / ব্যবহারের সঠিক নিয়ম:
             </h5>
             <p style="font-size: 13px; line-height: 1.6; color: #475569; margin: 0;">${usageText}</p>
           </div>
           <div style="background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 16px;">
             <h5 style="font-size: 14px; font-weight: 800; color: #0B2B24; margin: 0 0 6px 0; display: flex; align-items: center; gap: 6px;">
-              <span></span> সংরক্ষণ নির্দেশিকা:
+              <span>📦</span> সংরক্ষণ নির্দেশিকা:
             </h5>
             <p style="font-size: 13px; line-height: 1.6; color: #475569; margin: 0;">${storageText}</p>
           </div>
@@ -6639,11 +6705,11 @@
  container.innerHTML = `
         <!-- আধুনিক স্কোরকার্ড ও স্টার ব্রেকডাউন -->
         <div style="background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 16px; padding: 22px; margin-bottom: 24px;">
-          <div style="display: grid; grid-template-columns: 200px 1fr auto; gap: 24px; align-items: center;">
+          <div class="detail-review-summary-grid" style="display: grid; grid-template-columns: 200px 1fr auto; gap: 24px; align-items: center;">
             <!-- রেটিং স্কোর -->
             <div style="text-align: center; border-right: 1.5px solid #E2E8F0; padding-right: 20px;">
               <div style="font-size: 44px; font-weight: 900; color: #0B2B24; line-height: 1;">৪.৯</div>
-              <div style="color: #F59E0B; font-size: 18px; margin: 6px 0;"></div>
+              <div style="color: #F59E0B; font-size: 18px; margin: 6px 0;">★★★★★</div>
               <div style="font-size: 13px; font-weight: 700; color: #64748B;">মোট ${reviewCount} জন ক্রেতার রেটিং</div>
               <div style="font-size: 11.5px; color: #16A34A; font-weight: 800; margin-top: 4px;">৯৮% ক্রেতা সুপারিশ করেছেন</div>
             </div>
@@ -6690,7 +6756,7 @@
             <!-- রিভিউ দেওয়ার বোতাম -->
             <div style="text-align: center; padding-left: 10px;">
               <button onclick="toggleReviewForm()" style="background: #0B2B24; color: white; border: none; padding: 11px 20px; border-radius: 10px; font-size: 13.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(11,43,36,0.15); transition: background 0.2s;">
-                <span></span> মতামত / রিভিউ দিন
+                <span>✍️</span> মতামত / রিভিউ দিন
               </button>
               <div style="font-size: 11px; color: #64748B; margin-top: 6px;">ভেরিফাইড ক্রেতার ব্যাজ পান</div>
             </div>
@@ -6706,11 +6772,11 @@
           <div style="margin-bottom: 12px;">
             <label style="font-size: 13px; font-weight: 700; color: #334155; display: block; margin-bottom: 4px;">রেটিং নির্বাচন করুন:</label>
             <div id="starRatingSelector" style="display: flex; gap: 6px; font-size: 24px; color: #F59E0B; cursor: pointer;">
-              <span onclick="selectReviewStars(1)"></span>
-              <span onclick="selectReviewStars(2)"></span>
-              <span onclick="selectReviewStars(3)"></span>
-              <span onclick="selectReviewStars(4)"></span>
-              <span onclick="selectReviewStars(5)"></span>
+              <span onclick="selectReviewStars(1)">★</span>
+              <span onclick="selectReviewStars(2)">★</span>
+              <span onclick="selectReviewStars(3)">★</span>
+              <span onclick="selectReviewStars(4)">★</span>
+              <span onclick="selectReviewStars(5)">★</span>
             </div>
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
@@ -6764,21 +6830,21 @@
               </div>
               <div>
                 <div style="display: flex; align-items: center; gap: 8px;">
-                  <strong style="font-size: 14.5px; color: #0F172A;">${r.name}</strong>
-                  ${r.verified ? `<span style="background: #DCFCE7; color: #15803D; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 12px; display: inline-flex; align-items: center; gap: 3px;"> ভেরিফাইড ক্রেতা</span>` : ''}
+                  <strong style="font-size: 14.5px; color: #0F172A;">${escapeHTML(r.name)}</strong>
+                  ${r.verified ? `<span style="background: #DCFCE7; color: #15803D; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 12px; display: inline-flex; align-items: center; gap: 3px;">✓ ভেরিফাইড ক্রেতা</span>` : ''}
                 </div>
                 <div style="font-size: 12px; color: #64748B; margin-top: 2px;">
-                   ${r.location || 'ঢাকা'} • <span style="color: #94A3B8;">${r.date}</span>
+                   ${escapeHTML(r.location || 'ঢাকা')} • <span style="color: #94A3B8;">${escapeHTML(r.date)}</span>
                 </div>
               </div>
             </div>
             <div style="text-align: right;">
-              <div style="color: #F59E0B; font-size: 15px; letter-spacing: 2px;">${''.repeat(r.stars)}${''.repeat(5 - r.stars)}</div>
-              <div style="font-size: 11px; font-weight: 700; color: #64748B; margin-top: 3px;">ভ্যারিয়েন্ট: ${r.variant || '১ কেজি'}</div>
+              <div style="color: #F59E0B; font-size: 15px; letter-spacing: 2px;">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>
+              <div style="font-size: 11px; font-weight: 700; color: #64748B; margin-top: 3px;">ভ্যারিয়েন্ট: ${escapeHTML(r.variant || '১ কেজি')}</div>
             </div>
           </div>
 
-          <p style="font-size: 14px; line-height: 1.7; color: #334155; margin: 0 0 12px 0;">${r.comment}</p>
+          <p style="font-size: 14px; line-height: 1.7; color: #334155; margin: 0 0 12px 0;">${escapeHTML(r.comment)}</p>
 
           <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #F1F5F9; padding-top: 10px;">
             <div style="display: flex; gap: 8px;">
@@ -6835,7 +6901,7 @@
  location: location || 'বাংলাদেশ',
  stars: selectedStarCount,
  date: 'এখনই',
- variant: selectedVariant ? selectedVariant.name : 'স্ট্যান্ডার্ড প্যাক',
+ variant: selectedVariant || 'স্ট্যান্ডার্ড প্যাক',
  verified: true,
  hasPhoto: false,
  helpfulCount: 1,
@@ -6963,19 +7029,21 @@
     }
 
  function quickAddToCart(productId, event) {
- event.stopPropagation();
+ if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
  const product = productsData.find(p => p.id === productId);
  if (!product) return;
- addToCart(product, product.variants[0], 1);
+ const defVariant = (Array.isArray(product.variants) && product.variants[0]) ? product.variants[0] : `স্ট্যান্ডার্ড (৳${Number(product.price || 0)})`;
+ addToCart(product, defVariant, 1);
  openCartDrawer();
     }
 
  function quickBuy(productId, event) {
  cartItems = []; try { ['cartItems','organic_store_cart','cart','store_cart'].forEach(k => localStorage.removeItem(k)); } catch(e) {}
- if (event) event.stopPropagation();
+ if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
  const product = productsData.find(p => p.id === productId);
  if (!product) return;
- addToCart(product, product.variants[0], 1);
+ const defVariant = (Array.isArray(product.variants) && product.variants[0]) ? product.variants[0] : `স্ট্যান্ডার্ড (৳${Number(product.price || 0)})`;
+ addToCart(product, defVariant, 1);
  openCheckoutModal();
     }
 
@@ -7011,6 +7079,7 @@
  const container = document.getElementById('drawerCartItems');
  if (cartItems.length === 0) {
  appliedCoupon = null;
+ appliedCouponData = null;
  const ci = document.getElementById('couponCodeInput'); if (ci) ci.value = '';
  const cm = document.getElementById('couponMsg') || document.getElementById('couponMessage'); if (cm) cm.innerText = '';
  container.innerHTML = '<div style="text-align:center; padding:50px 20px; color:#94A3B8;">আপনার কার্ট বর্তমানে খালি আছে।</div>';
@@ -7022,12 +7091,12 @@
  const itemEl = document.createElement('div');
  itemEl.className = 'cart-item';
  itemEl.innerHTML = `
-          <div class="cart-item-img">
-            <img loading="lazy" decoding="async" src="${item.image}" alt="${item.title}">
+        <div class="cart-item-img">
+            <img loading="lazy" decoding="async" src="${escapeHTML(item.image)}" alt="${escapeHTML(item.title)}" onerror="this.src='images/honey.jpg'">
           </div>
           <div class="cart-item-info">
-            <div class="cart-item-title">${item.title}</div>
-            <div class="cart-item-variant">ভ্যারিয়েন্ট: ${item.variant}</div>
+            <div class="cart-item-title">${escapeHTML(item.title)}</div>
+            <div class="cart-item-variant">ভ্যারিয়েন্ট: ${escapeHTML(item.variant)}</div>
             <div class="cart-item-price">৳${(item.price * item.qty).toLocaleString('bn-BD')}</div>
             <div class="qty-controls">
               <button class="qty-btn" onclick="updateItemQty(${idx}, -1)">-</button>
@@ -7073,12 +7142,36 @@
  recalculateCart();
     }
 
+ let STORE_SETTINGS = {
+ insideDhakaCharge: 70,
+ suburbanCharge: 120,
+ outsideDhakaCharge: 170,
+ freeDeliveryMin: 0,
+ enableCOD: true,
+ enableAdvanceDiscount: true,
+ supportWhatsapp: '8801613295859',
+ paymentGatewayMode: 'whatsapp_manual'
+    };
+
+ function getZoneShippingFee(zoneVal) {
+ const val = parseInt(zoneVal, 10) || 70;
+ if (val === 120) return Number(STORE_SETTINGS.suburbanCharge ?? 120);
+ if (val === 170) return Number(STORE_SETTINGS.outsideDhakaCharge ?? 170);
+ return Number(STORE_SETTINGS.insideDhakaCharge ?? 70);
+    }
+
  function recalculateCart() {
  const subtotal = cartItems.reduce((acc, item) => acc + (item.price * item.qty), 0);
  document.getElementById('drawerSubtotal').innerText = `৳${subtotal.toLocaleString('bn-BD')}`;
 
  const deliveryEl = document.querySelector('input[name="deliveryArea"]:checked');
- let shipping = deliveryEl ? parseInt(deliveryEl.value, 10) : 70;
+ let shipping = getZoneShippingFee(deliveryEl ? deliveryEl.value : '70');
+ const freeMin = Number(STORE_SETTINGS.freeDeliveryMin || 0);
+ let isFreeDelivery = false;
+ if (freeMin > 0 && subtotal >= freeMin) {
+ shipping = 0;
+ isFreeDelivery = true;
+      }
  const checkoutAreaSel = document.getElementById('custDeliveryArea');
  if (checkoutAreaSel && deliveryEl) {
  checkoutAreaSel.value = deliveryEl.value;
@@ -7089,12 +7182,56 @@
  checkoutPaymentMethod = isOnline ? 'online' : 'cod';
 
  let couponDiscount = 0;
- if (appliedCoupon === 'NEW100' && subtotal >= 800) {
- couponDiscount = 100;
-      } else if (appliedCoupon === 'EID15' && subtotal >= 1200) {
- couponDiscount = Math.min(300, Math.round(subtotal * 0.15));
-      } else if (appliedCoupon === 'FREESHIP' && subtotal >= 1500) {
+ const couponMsgEl = document.getElementById('couponMessage');
+ if (appliedCoupon) {
+ if (appliedCouponData && appliedCouponData.code === appliedCoupon && appliedCouponData.type) {
+ const minOrd = Number(appliedCouponData.minOrder || 0);
+ if (minOrd > 0 && subtotal < minOrd) {
+ if (couponMsgEl && subtotal > 0) {
+ couponMsgEl.style.color = '#D97706';
+ couponMsgEl.innerText = `⚠️ ${appliedCoupon} কুপনের জন্য ন্যূনতম ৳${minOrd.toLocaleString('bn-BD')} টাকার পণ্য লাগবে।`;
+            }
+          } else {
+ if (appliedCouponData.type === 'freeship' || appliedCouponData.freeShipping) {
  shipping = 0;
+ isFreeDelivery = true;
+            } else if (appliedCouponData.type === 'percent') {
+ couponDiscount = Math.round(subtotal * (Number(appliedCouponData.value || 0) / 100));
+ const cap = Number(appliedCouponData.maxDiscount || 0);
+ if (cap > 0) couponDiscount = Math.min(cap, couponDiscount);
+ couponDiscount = Math.min(subtotal, Math.max(0, couponDiscount));
+            } else {
+ couponDiscount = Math.min(subtotal, Number(appliedCouponData.value ?? appliedCouponData.discountAmount ?? 0));
+            }
+ if (couponMsgEl && appliedCouponData.message) {
+ couponMsgEl.style.color = '#10B981';
+ couponMsgEl.innerText = '✅ ' + appliedCouponData.message.replace(/^✅\s*/, '');
+            }
+          }
+        } else if (appliedCoupon === 'NEW100') {
+ couponDiscount = subtotal >= 800 ? 100 : 0;
+ if (couponMsgEl && subtotal > 0 && subtotal < 800) {
+ couponMsgEl.style.color = '#D97706';
+ couponMsgEl.innerText = '⚠️ NEW100 কুপনের জন্য ন্যূনতম ৳৮০০ টাকার পণ্য লাগবে।';
+          }
+        } else if (appliedCoupon === 'EID15') {
+ couponDiscount = subtotal >= 1200 ? Math.min(300, Math.round(subtotal * 0.15)) : 0;
+ if (couponMsgEl && subtotal > 0 && subtotal < 1200) {
+ couponMsgEl.style.color = '#D97706';
+ couponMsgEl.innerText = '⚠️ EID15 কুপনের জন্য ন্যূনতম ৳১,২০০ টাকার পণ্য লাগবে।';
+          }
+        } else if (appliedCoupon === 'FREESHIP') {
+ if (subtotal >= 1500) { shipping = 0; isFreeDelivery = true; }
+ else if (couponMsgEl && subtotal > 0) {
+ couponMsgEl.style.color = '#D97706';
+ couponMsgEl.innerText = '⚠️ FREESHIP কুপনের জন্য ন্যূনতম ৳১,৫০০ টাকার পণ্য লাগবে।';
+          }
+        } else if (appliedCoupon === 'SAVE50') {
+ couponDiscount = Math.min(subtotal, 50);
+        } else if (appliedCouponData && appliedCouponData.code === appliedCoupon) {
+ if (appliedCouponData.freeShipping) { shipping = 0; isFreeDelivery = true; }
+ couponDiscount = Math.min(subtotal, Number(appliedCouponData.discountAmount || 0));
+        }
       }
 
  const adjustedSubtotal = Math.max(0, subtotal - couponDiscount);
@@ -7102,8 +7239,9 @@
  let codFee = 0;
  const noticeBox = document.getElementById('onlineDiscountNoticeBox');
  const codFeeLine = document.getElementById('codFeeLine');
+ const advanceEnabled = STORE_SETTINGS.enableAdvanceDiscount !== false;
 
- if (isOnline && subtotal > 0) {
+ if (isOnline && subtotal > 0 && advanceEnabled) {
  onlineDiscount = Math.round((adjustedSubtotal * 0.03) * 100) / 100;
  document.getElementById('onlineDiscountLine').style.display = 'flex';
  document.getElementById('drawerOnlineDiscount').innerText = `-৳${onlineDiscount.toLocaleString('bn-BD')}`;
@@ -7113,7 +7251,7 @@
  noticeBox.style.background = '#ECFDF5';
  noticeBox.style.borderColor = '#10B981';
  noticeBox.style.color = '#065F46';
- noticeBox.innerText = ' অভিনন্দন! অনলাইনে অগ্রিম পেমেন্টে ৩% নগদ ছাড় প্রযোজ্য হয়েছে।';
+ noticeBox.innerText = '🎉 অভিনন্দন! অনলাইনে অগ্রিম পেমেন্টে ৩% নগদ ছাড় প্রযোজ্য হয়েছে।';
         }
       } else if (!isOnline && subtotal > 0) {
  codFee = 10;
@@ -7124,7 +7262,7 @@
  noticeBox.style.background = '#FFFBEB';
  noticeBox.style.borderColor = '#F59E0B';
  noticeBox.style.color = '#92400E';
- noticeBox.innerText = ' ক্যাশ অন ডেলিভারি প্রসেসিং ফি (+৳১০) যুক্ত হয়েছে। অনলাইন পেমেন্টে ৩% ছাড় পাবেন!';
+ noticeBox.innerText = '⚠️ ক্যাশ অন ডেলিভারি প্রসেসিং ফি (+৳১০) যুক্ত হয়েছে। অনলাইন পেমেন্টে ৩% ছাড় পাবেন!';
         }
       } else {
  document.getElementById('onlineDiscountLine').style.display = 'none';
@@ -7139,7 +7277,7 @@
  document.getElementById('couponDiscountLine').style.display = 'none';
       }
 
- document.getElementById('drawerShipping').innerText = subtotal === 0 ? '৳০' : (shipping === 0 ? 'বিনামূল্যে (FREESHIP)' : `৳${shipping.toLocaleString('bn-BD')}`);
+ document.getElementById('drawerShipping').innerText = subtotal === 0 ? '৳০' : (shipping === 0 ? (isFreeDelivery ? 'বিনামূল্যে (ফ্রি ডেলিভারি 🎉)' : '৳০') : `৳${shipping.toLocaleString('bn-BD')}`);
  const grandTotal = subtotal === 0 ? 0 : Math.max(0, Math.round((adjustedSubtotal - onlineDiscount + codFee + shipping) * 100) / 100);
  document.getElementById('drawerGrandTotal').innerText = `৳${grandTotal.toLocaleString('bn-BD')}`;
  document.getElementById('checkoutTotalAmountDisplay').innerText = `৳${grandTotal.toLocaleString('bn-BD')}`;
@@ -7151,12 +7289,13 @@
  const msg = document.getElementById('couponMessage');
  const subtotal = cartItems.reduce((acc, item) => acc + (item.price * item.qty), 0);
  const deliveryEl = document.querySelector('input[name="deliveryArea"]:checked');
- const shippingCost = deliveryEl ? parseInt(deliveryEl.value, 10) : 70;
+ const shippingCost = getZoneShippingFee(deliveryEl ? deliveryEl.value : '70');
 
  if (!code) {
  appliedCoupon = null;
+ appliedCouponData = null;
  msg.style.color = '#EF4444';
- msg.innerText = ' কুপন কোড লিখুন (যেমন: NEW100, EID15, FREESHIP)';
+ msg.innerText = '⚠️ কুপন কোড লিখুন (যেমন: NEW100, EID15, FREESHIP)';
  recalculateCart();
  return;
       }
@@ -7165,19 +7304,30 @@
  const res = await fetch(API_BASE + '/api/cart/coupon', {
  method: 'POST',
  headers: { 'Content-Type': 'application/json' },
- body: JSON.stringify({ code, cartTotal: subtotal, shippingCost })
+ body: JSON.stringify({ code, subtotal, cartTotal: subtotal, shippingCost })
         });
  const ct = res.headers.get('content-type') || '';
- if (res.ok && ct.includes('application/json')) {
+ if (ct.includes('application/json')) {
  const data = await res.json();
- if (data.success) {
+ if (res.ok && data.success) {
  appliedCoupon = data.code;
+ appliedCouponData = {
+ code: data.code,
+ type: data.type || (data.freeShipping ? 'freeship' : 'fixed'),
+ value: Number(data.value || 0),
+ minOrder: Number(data.minOrder || 0),
+ maxDiscount: Number(data.maxDiscount || 0),
+ discountAmount: Number(data.discountAmount || 0),
+ freeShipping: Boolean(data.freeShipping),
+ message: data.message || ''
+            };
  msg.style.color = '#10B981';
- msg.innerText = data.message;
+ msg.innerText = '✅ ' + (data.message || 'কুপন সফলভাবে প্রয়োগ হয়েছে!');
           } else {
  appliedCoupon = null;
+ appliedCouponData = null;
  msg.style.color = '#EF4444';
- msg.innerText = ' ' + data.message;
+ msg.innerText = '❌ ' + (data.message || 'অকার্যকর কুপন কোড');
           }
  recalculateCart();
  return;
@@ -7189,36 +7339,36 @@
  if (subtotal < 800) {
  appliedCoupon = null;
  msg.style.color = '#EF4444';
- msg.innerText = ' NEW100 কুপনের জন্য ন্যূনতম ৳৮০০ টাকার পণ্য লাগবে।';
+ msg.innerText = '⚠️ NEW100 কুপনের জন্য ন্যূনতম ৳৮০০ টাকার পণ্য লাগবে।';
         } else {
  appliedCoupon = 'NEW100';
  msg.style.color = '#10B981';
- msg.innerText = ' অভিনন্দন! NEW100 কুপনে ১০০ টাকা ছাড় যোগ হয়েছে।';
+ msg.innerText = '✅ অভিনন্দন! NEW100 কুপনে ১০০ টাকা ছাড় যোগ হয়েছে।';
         }
       } else if (code === 'EID15') {
  if (subtotal < 1200) {
  appliedCoupon = null;
  msg.style.color = '#EF4444';
- msg.innerText = ' EID15 কুপনের জন্য ন্যূনতম ৳১,২০০ টাকার পণ্য লাগবে।';
+ msg.innerText = '⚠️ EID15 কুপনের জন্য ন্যূনতম ৳১,২০০ টাকার পণ্য লাগবে।';
         } else {
  appliedCoupon = 'EID15';
  msg.style.color = '#10B981';
- msg.innerText = ' অভিনন্দন! EID15 কুপনে ১৫% ছাড় (সর্বোচ্চ ৳৩০০) যোগ হয়েছে।';
+ msg.innerText = '✅ অভিনন্দন! EID15 কুপনে ১৫% ছাড় (সর্বোচ্চ ৳৩০০) যোগ হয়েছে।';
         }
       } else if (code === 'FREESHIP') {
  if (subtotal < 1500) {
  appliedCoupon = null;
  msg.style.color = '#EF4444';
- msg.innerText = ' FREESHIP কুপনের জন্য ন্যূনতম ৳১,৫০০ টাকার পণ্য লাগবে।';
+ msg.innerText = '⚠️ FREESHIP কুপনের জন্য ন্যূনতম ৳১,৫০০ টাকার পণ্য লাগবে।';
         } else {
  appliedCoupon = 'FREESHIP';
  msg.style.color = '#10B981';
- msg.innerText = ' অভিনন্দন! FREESHIP কুপনে ফ্রি ডেলিভারি প্রযোজ্য হয়েছে।';
+ msg.innerText = '✅ অভিনন্দন! FREESHIP কুপনে ফ্রি ডেলিভারি প্রযোজ্য হয়েছে।';
         }
       } else {
  appliedCoupon = null;
  msg.style.color = '#EF4444';
- msg.innerText = ' কুপন কোডটি সঠিক নয়। (ব্যবহার করুন: NEW100, EID15 বা FREESHIP)';
+ msg.innerText = '❌ কুপন কোডটি সঠিক নয়। (ব্যবহার করুন: NEW100, EID15 বা FREESHIP)';
       }
  recalculateCart();
     }
@@ -7230,6 +7380,19 @@
       }
  const errBox = document.getElementById('checkoutErrorBox');
  if (errBox) errBox.style.display = 'none';
+ try {
+ const savedUser = JSON.parse(localStorage.getItem('cust_user') || 'null');
+ if (savedUser) {
+ const nEl = document.getElementById('custName');
+ const pEl = document.getElementById('custPhone');
+ const eEl = document.getElementById('custEmail');
+ const aEl = document.getElementById('custAddress');
+ if (nEl && !nEl.value.trim() && savedUser.name) nEl.value = savedUser.name;
+ if (pEl && !pEl.value.trim() && savedUser.phone) pEl.value = savedUser.phone;
+ if (eEl && !eEl.value.trim() && savedUser.email) eEl.value = savedUser.email;
+ if (aEl && !aEl.value.trim() && savedUser.address) aEl.value = savedUser.address;
+        }
+      } catch (e) {}
  closeCartDrawer();
  recalculateCart();
  document.getElementById('checkoutModal').style.display = 'flex';
@@ -7251,7 +7414,9 @@
  discountBanner.style.background = '#ECFDF5';
  discountBanner.style.borderColor = '#10B981';
  discountBanner.style.color = '#065F46';
- discountBanner.innerText = ' আপনি অনলাইন পেমেন্ট নির্বাচন করেছেন: ৩% অতিরিক্ত নগদ ছাড় প্রযোজ্য হয়েছে!';
+ discountBanner.innerText = STORE_SETTINGS.paymentGatewayMode === 'sslcommerz'
+   ? '🎉 আপনি অনলাইন পেমেন্ট নির্বাচন করেছেন: ৩% অতিরিক্ত নগদ ছাড় প্রযোজ্য হয়েছে!'
+   : '🎉 আপনি বিকাশ / নগদ / রকেট নির্বাচন করেছেন (৩% ছাড়)! অর্ডার সাবমিটের পর WhatsApp-এ Transaction ID পাঠিয়ে কনফার্ম করুন।';
  discountBanner.style.display = 'block';
  const radioOnline = document.querySelector('input[name="paymentType"][value="online"]');
  if (radioOnline) radioOnline.checked = true;
@@ -7266,6 +7431,29 @@
  if (radioCod) radioCod.checked = true;
       }
  recalculateCart();
+    }
+
+ function buildWhatsappConfirmUrl(orderId, customerName, customerPhone, payableAmount, trxId) {
+ const rawWa = String(STORE_SETTINGS.supportWhatsapp || '8801613295859').replace(/[^0-9]/g, '');
+ const waNum = rawWa.startsWith('88') ? rawWa : ('88' + rawWa.replace(/^0+/, ''));
+ const msg = `আসসালামু আলাইকুম! আমি অর্ডার কনফার্ম করতে চাই:\nঅর্ডার আইডি: ${orderId}\nনাম: ${customerName}\nমোবাইল: ${customerPhone}\nমোট বিল: ৳${payableAmount}\nTransaction ID (TrxID): ${trxId || '[এখানে আপনার TrxID লিখুন]'}`;
+ return `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
+    }
+
+ function updateWhatsappConfirmLink() {
+ const btn = document.getElementById('successWhatsappConfirmBtn');
+ if (!btn || !window._lastWhatsappOrder) return;
+ const trx = (document.getElementById('whatsappTrxIdInput')?.value || '').trim();
+ const o = window._lastWhatsappOrder;
+ btn.href = buildWhatsappConfirmUrl(o.orderId, o.name, o.phone, o.payable, trx);
+ if (trx && trx.length >= 4 && o.orderId && window._lastSavedTrx !== trx) {
+ window._lastSavedTrx = trx;
+ fetch(API_BASE + '/api/orders/' + encodeURIComponent(o.orderId) + '/trx', {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify({ transactionId: trx })
+      }).catch(() => {});
+    }
     }
 
  function openLastInvoice() {
@@ -7335,14 +7523,32 @@
  document.getElementById('successCustomerName').innerText = `${name} (${phone})`;
  const finalPayable = data.totalPayable ?? data.payableTotal ?? data.total ?? data.order?.payableTotal ?? data.order?.total ?? 0;
  document.getElementById('successTotalAmount').innerText = `৳${Number(finalPayable).toLocaleString('bn-BD')}`;
+ const resolvedPayment = String(data.paymentMethod || data.order?.paymentMethod || checkoutPaymentMethod || 'cod').toLowerCase();
+ const isSslGateway = Boolean(data.paymentSession?.GatewayPageURL) || STORE_SETTINGS.paymentGatewayMode === 'sslcommerz';
  document.getElementById('successPaymentStatus').innerText =
- data.paymentMethod === 'ONLINE'
-            ? 'অনলাইন পেমেন্ট সেশন তৈরি হয়েছে (অপেক্ষমাণ)'
+ resolvedPayment === 'online'
+            ? (isSslGateway ? 'অনলাইন পেমেন্ট সেশন তৈরি হয়েছে (অপেক্ষমাণ)' : 'বিকাশ / নগদ / রকেট — WhatsApp-এ TrxID যাচাই অপেক্ষমাণ (Pending)')
             : 'ক্যাশ অন ডেলিভারি (COD_UNPAID)';
+
+ const waBox = document.getElementById('successWhatsappPaymentBox');
+ if (resolvedPayment === 'online' && !isSslGateway) {
+ window._lastWhatsappOrder = { orderId: data.orderId, name, phone, payable: finalPayable };
+ const waNumEl = document.getElementById('successWhatsappNumber');
+ if (waNumEl) waNumEl.textContent = '+' + String(STORE_SETTINGS.supportWhatsapp || '8801613295859').replace(/[^0-9]/g, '');
+ updateWhatsappConfirmLink();
+ if (waBox) waBox.style.display = 'block';
+ const waUrl = document.getElementById('successWhatsappConfirmBtn')?.href;
+ if (waUrl && !window.__SKIP_AUTO_WHATSAPP_REDIRECT) {
+ try { window.open(waUrl, '_blank', 'noopener'); } catch (_) {}
+          }
+        } else if (waBox) {
+ waBox.style.display = 'none';
+        }
 
  closeCheckoutModal();
  cartItems = [];
  appliedCoupon = null;
+ appliedCouponData = null;
  saveCartToStorage();
  renderCartDrawerItems();
  recalculateCart();
@@ -7444,6 +7650,7 @@
                 <strong style="color:#0B2B24; font-size:14px;">৳${prod.price.toLocaleString('bn-BD')}</strong>
               </div>
               <button class="btn-detail-buy" style="padding:6px 12px; font-size:12px;" onclick="quickAddToCart('${escapeHTML(prod.id)}', event)">কার্ট</button>
+              <button style="padding:6px 10px; font-size:12px; border:1px solid #FCA5A5; background:#FEF2F2; color:#DC2626; border-radius:6px; cursor:pointer; font-weight:700;" onclick="toggleWishlist('${escapeHTML(prod.id)}', event); toggleWishlistModal(); toggleWishlistModal();" title="উইশলিস্ট থেকে সরান">✕</button>
             `;
  content.appendChild(wItem);
           });
@@ -7491,14 +7698,14 @@
  let tl = data.timeline;
  if (!tl && data.order) {
  const st = String(data.order.status || 'Pending').toLowerCase();
- const stepMap = { pending: 1, confirmed: 2, shipped: 3, delivered: 4 };
+ const stepMap = { pending: 1, confirmed: 2, processing: 2, shipped: 3, 'in transit': 3, delivered: 4 };
  const cur = stepMap[st] || 1;
  const labels = ['অর্ডার গৃহীত', 'অর্ডার কনফার্মড', 'কুরিয়ারে হস্তান্তর', 'ডেলিভারি সম্পন্ন'];
  tl = {
  currentStatusText: data.order.status || 'Pending',
  currentStep: cur,
  totalSteps: 4,
- courierDetails: { courierName: 'Steadfast', consignmentId: data.order.consignmentId || 'অপেক্ষমান' },
+ courierDetails: { courierName: data.order.carrier || 'Steadfast', consignmentId: data.order.consignmentId || data.order.trackingId || 'অপেক্ষমান' },
  timeline: labels.map((label, idx) => ({
  step: idx + 1,
  label,
@@ -7514,7 +7721,7 @@
  if (stepsEl && Array.isArray(tl.timeline)) {
  stepsEl.innerHTML = tl.timeline.map(s => `
             <div style="display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:6px; background:${s.isCurrent ? '#FEF3C7' : s.isCompleted ? '#ECFDF5' : '#F8FAFC'}; border:1px solid ${s.isCurrent ? '#F59E0B' : s.isCompleted ? '#10B981' : '#E2E8F0'};">
-              <span>${s.isCurrent ? '' : s.isCompleted ? '' : '○'}</span>
+              <span>${s.isCurrent ? '🚚' : s.isCompleted ? '✅' : '○'}</span>
               <strong style="color:#0F172A;">ধাপ ${escapeHTML(s.step)}: ${escapeHTML(s.label)}</strong>
             </div>
           `).join('');
@@ -7606,14 +7813,14 @@
     <div style="background:#FFFFFF; border-radius:16px; width:90%; max-width:480px; padding:24px; box-shadow:0 20px 40px rgba(0,0,0,0.2); animation:slideUp 0.2s ease;">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #E2E8F0; padding-bottom:12px; margin-bottom:16px;">
         <h3 style="font-size:17.5px; font-weight:800; color:#0F172A; margin:0; display:flex; align-items:center; gap:8px;">
-          <span></span> Pure Food Services & Information
+          <span>🌿</span> Pure Food Services & Information
         </h3>
-        <button onclick="closeMoreMenu()" style="border:none; background:#F1F5F9; width:30px; height:30px; border-radius:50%; font-size:15px; font-weight:bold; cursor:pointer;"></button>
+        <button onclick="closeMoreMenu()" style="border:none; background:#F1F5F9; width:30px; height:30px; border-radius:50%; font-size:15px; font-weight:bold; cursor:pointer;">&times;</button>
       </div>
 
       <div style="display:flex; flex-direction:column; gap:10px;">
         <div style="display:flex; align-items:center; gap:12px; padding:12px; border-radius:10px; background:#F8FAFC; border:1px solid #E2E8F0; cursor:pointer;" onclick="closeMoreMenu(); openOrderTrackingModal();">
-          <span style="font-size:22px;"></span>
+          <span style="font-size:22px;">🚚</span>
           <div>
             <strong style="font-size:14px; color:#0F172A; display:block;">Live Parcel Tracking</strong>
             <span style="font-size:12px; color:#64748B;">Steadfast ও Pathao কুরিয়ারের লাইভ লোকেশন দেখুন</span>
@@ -7621,7 +7828,7 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:12px; padding:12px; border-radius:10px; background:#F8FAFC; border:1px solid #E2E8F0; cursor:pointer;" onclick="closeMoreMenu(); openChatSupport();">
-          <span style="font-size:22px;"></span>
+          <span style="font-size:22px;">💬</span>
           <div>
             <strong style="font-size:14px; color:#0F172A; display:block;">24/7 Live Helpline & Support</strong>
             <span style="font-size:12px; color:#64748B;">হটলাইন / WhatsApp: +880 1613-295859 (সরাসরি কাস্টমার কেয়ার)</span>
@@ -7629,7 +7836,7 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:12px; padding:12px; border-radius:10px; background:#F8FAFC; border:1px solid #E2E8F0; cursor:pointer;" onclick="alert('খাঁটি খাবারের গ্যারান্টি:\nআমরা সরাসরি সুন্দরবন, সিরাজগঞ্জ ও নাটোরের চাষীদের থেকে পণ্য সংগ্রহ করি। কোনো ভেজাল বা কৃত্রিম উপাদান ব্যবহার করা হয় না।');">
-          <span style="font-size:22px;"></span>
+          <span style="font-size:22px;">🛡️</span>
           <div>
             <strong style="font-size:14px; color:#0F172A; display:block;">Our Organic Sourcing Standards</strong>
             <span style="font-size:12px; color:#64748B;">১০০% খাঁটি ও প্রাকৃতিক খাদ্য সংগ্রহের প্রতিশ্রুতি</span>
@@ -7637,7 +7844,7 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:12px; padding:12px; border-radius:10px; background:#F8FAFC; border:1px solid #E2E8F0; cursor:pointer;" onclick="alert('কর্পোরেট ও হোলসেল অর্ডার:\nঅফিস উপহার, গিফট বক্স বা পাইকারি ক্রয়ের জন্য আমাদের বিজনেস টিমকে ইমেইল করুন: hello.alaminmedia@gmail.com অথবা WhatsApp: +880 1613-295859।');">
-          <span style="font-size:22px;"></span>
+          <span style="font-size:22px;">📦</span>
           <div>
             <strong style="font-size:14px; color:#0F172A; display:block;">Corporate & Wholesale Inquiries</strong>
             <span style="font-size:12px; color:#64748B;">পাইকারি ও কর্পোরেট গিফট প্যাকেজের সুবিধা</span>
@@ -7677,37 +7884,96 @@
   </script>
 
   <!-- Customer Sign In / Sign Up Modal -->
-  <div id="customerAuthModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:99999;align-items:center;justify-content:center;padding:16px;">
+  <div id="customerAuthModal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:99999;align-items:center;justify-content:center;padding:16px;">
     <div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,0.25);position:relative;">
-      <button onclick="document.getElementById('customerAuthModal').style.display='none'" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:22px;cursor:pointer;color:#64748B;">&times;</button>
-      <h3 style="margin:0 0 6px;color:#0B2B24;font-size:20px;">স্বাগতম! সাইন ইন / সাইন আপ</h3>
-      <p style="margin:0 0 16px;font-size:13px;color:#64748B;">অর্ডার ট্র্যাকিং ও দ্রুত চেকআউটের জন্য লগইন করুন</p>
-      <button onclick="submitCustomerAuth('facebook')" style="width:100%;padding:10px;border:none;border-radius:8px;background:#1877F2;color:#fff;font-weight:700;cursor:pointer;margin-bottom:14px;font-size:14px;"> Facebook দিয়ে লগইন করুন</button>
-      <div style="display:flex;gap:8px;margin-bottom:12px;">
-        <button id="tabMobileAuth" onclick="switchAuthTab('mobile')" style="flex:1;padding:8px;border:1px solid #0B2B24;background:#0B2B24;color:#fff;border-radius:8px;font-weight:600;cursor:pointer;"> মোবাইল ও ঠিকানা</button>
-        <button id="tabEmailAuth" onclick="switchAuthTab('email')" style="flex:1;padding:8px;border:1px solid #CBD5E1;background:#F8FAFC;color:#0F172A;border-radius:8px;font-weight:600;cursor:pointer;"> ইমেইল</button>
+      <button onclick="closeCustomerAuthModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:22px;cursor:pointer;color:#64748B;">&times;</button>
+      <div id="authLoggedInBox" style="display:none;">
+        <h3 style="margin:0 0 6px;color:#0B2B24;font-size:20px;">👤 আপনার অ্যাকাউন্ট</h3>
+        <p id="authLoggedInSummary" style="margin:0 0 16px;font-size:13.5px;color:#334155;background:#F8FAFC;border:1px solid #E2E8F0;padding:12px;border-radius:10px;"></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="customer_dashboard_preview.html" style="flex:1;text-align:center;padding:10px 14px;border-radius:8px;background:#0B2B24;color:#fff;font-weight:700;text-decoration:none;font-size:13.5px;">📋 আমার অর্ডার ড্যাশবোর্ড</a>
+          <button type="button" onclick="logoutCustomerAccount()" style="padding:10px 14px;border:1px solid #FCA5A5;border-radius:8px;background:#FEF2F2;color:#DC2626;font-weight:700;cursor:pointer;font-size:13.5px;">🚪 লগআউট</button>
+        </div>
       </div>
-      <div id="authMobileFields">
-        <input id="authCustName" type="text" placeholder="আপনার সম্পূর্ণ নাম" style="width:100%;padding:10px;border:1px solid #CBD5E1;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
-        <input id="authCustPhone" type="tel" placeholder="মোবাইল নম্বর (যেমন: 017...)" style="width:100%;padding:10px;border:1px solid #CBD5E1;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
-        <input id="authCustAddress" type="text" placeholder="আপনার ঠিকানা" style="width:100%;padding:10px;border:1px solid #CBD5E1;border-radius:8px;margin-bottom:12px;box-sizing:border-box;">
-        <button onclick="submitCustomerAuth('mobile')" style="width:100%;padding:11px;border:none;border-radius:8px;background:#0B2B24;color:#fff;font-weight:700;cursor:pointer;">সাইন ইন / সাইন আপ করুন</button>
-      </div>
-      <div id="authEmailFields" style="display:none;">
-        <input id="authCustEmail" type="email" placeholder="আপনার ইমেইল ঠিকানা" style="width:100%;padding:10px;border:1px solid #CBD5E1;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
-        <input id="authCustPass" type="password" placeholder="পাসওয়ার্ড" style="width:100%;padding:10px;border:1px solid #CBD5E1;border-radius:8px;margin-bottom:12px;box-sizing:border-box;">
-        <button onclick="submitCustomerAuth('email')" style="width:100%;padding:11px;border:none;border-radius:8px;background:#0B2B24;color:#fff;font-weight:700;cursor:pointer;">ইমেইল দিয়ে লগইন করুন</button>
+      <div id="authGuestBox">
+        <h3 style="margin:0 0 6px;color:#0B2B24;font-size:20px;">স্বাগতম! সাইন ইন / সাইন আপ</h3>
+        <p style="margin:0 0 14px;font-size:13px;color:#64748B;">অর্ডার ট্র্যাকিং ও দ্রুত চেকআউটের জন্য লগইন করুন</p>
+        <div id="authModalMsg" style="display:none;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:12px;"></div>
+        <button onclick="submitCustomerAuth('facebook')" style="width:100%;padding:10px;border:none;border-radius:8px;background:#1877F2;color:#fff;font-weight:700;cursor:pointer;margin-bottom:14px;font-size:14px;">🔵 Facebook দিয়ে লগইন করুন</button>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button id="tabMobileAuth" onclick="switchAuthTab('mobile')" style="flex:1;padding:8px;border:1px solid #0B2B24;background:#0B2B24;color:#fff;border-radius:8px;font-weight:600;cursor:pointer;">📱 মোবাইল ও ঠিকানা</button>
+          <button id="tabEmailAuth" onclick="switchAuthTab('email')" style="flex:1;padding:8px;border:1px solid #CBD5E1;background:#F8FAFC;color:#0F172A;border-radius:8px;font-weight:600;cursor:pointer;">📧 ইমেইল</button>
+        </div>
+        <div id="authMobileFields">
+          <input id="authCustName" type="text" placeholder="আপনার সম্পূর্ণ নাম" style="width:100%;padding:10px;border:1px solid #CBD5E1;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
+          <input id="authCustPhone" type="tel" placeholder="মোবাইল নম্বর (যেমন: 017...)" style="width:100%;padding:10px;border:1px solid #CBD5E1;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
+          <input id="authCustAddress" type="text" placeholder="আপনার ঠিকানা" style="width:100%;padding:10px;border:1px solid #CBD5E1;border-radius:8px;margin-bottom:12px;box-sizing:border-box;">
+          <button onclick="submitCustomerAuth('mobile')" style="width:100%;padding:11px;border:none;border-radius:8px;background:#0B2B24;color:#fff;font-weight:700;cursor:pointer;">সাইন ইন / সাইন আপ করুন</button>
+        </div>
+        <div id="authEmailFields" style="display:none;">
+          <input id="authCustEmail" type="email" placeholder="আপনার ইমেইল ঠিকানা" style="width:100%;padding:10px;border:1px solid #CBD5E1;border-radius:8px;margin-bottom:8px;box-sizing:border-box;">
+          <input id="authCustPass" type="password" placeholder="পাসওয়ার্ড" style="width:100%;padding:10px;border:1px solid #CBD5E1;border-radius:8px;margin-bottom:12px;box-sizing:border-box;">
+          <button onclick="submitCustomerAuth('email')" style="width:100%;padding:11px;border:none;border-radius:8px;background:#0B2B24;color:#fff;font-weight:700;cursor:pointer;">ইমেইল দিয়ে লগইন করুন</button>
+        </div>
       </div>
     </div>
   </div>
   <script>
+ function showAuthModalMsg(text, isErr) {
+ const el = document.getElementById('authModalMsg');
+ if (!el) return;
+ el.style.display = 'block';
+ el.style.background = isErr ? '#FEF2F2' : '#ECFDF5';
+ el.style.border = isErr ? '1px solid #FCA5A5' : '1px solid #A7F3D0';
+ el.style.color = isErr ? '#B91C1C' : '#065F46';
+ el.textContent = text;
+    }
  function openCustomerAuthModal() {
  const m = document.getElementById('customerAuthModal');
- if (m) m.style.display = 'flex';
+ if (!m) return;
+ const msgEl = document.getElementById('authModalMsg');
+ if (msgEl) msgEl.style.display = 'none';
+ let savedUser = null;
+ try { savedUser = JSON.parse(localStorage.getItem('cust_user') || 'null'); } catch (e) {}
+ const loggedBox = document.getElementById('authLoggedInBox');
+ const guestBox = document.getElementById('authGuestBox');
+ const sumEl = document.getElementById('authLoggedInSummary');
+ if (savedUser && loggedBox && guestBox) {
+ loggedBox.style.display = 'block';
+ guestBox.style.display = 'none';
+ if (sumEl) sumEl.textContent = `${savedUser.name || 'Customer'}${savedUser.phone ? ' • ' + savedUser.phone : ''}${savedUser.email ? ' • ' + savedUser.email : ''}`;
+      } else if (loggedBox && guestBox) {
+ loggedBox.style.display = 'none';
+ guestBox.style.display = 'block';
+      }
+ m.style.display = 'flex';
+    }
+ function closeCustomerAuthModal() {
+ const m = document.getElementById('customerAuthModal');
+ if (m) m.style.display = 'none';
+    }
+ async function logoutCustomerAccount() {
+ try { await fetch(API_BASE + '/api/auth/logout', { method: 'POST', credentials: 'include' }); } catch (e) {}
+ localStorage.removeItem('cust_user');
+ const label = document.getElementById('headerSignInText');
+ if (label) label.textContent = 'Sign In';
+ closeCustomerAuthModal();
+ if (window.showReactToast) window.showReactToast('সফলভাবে লগআউট সম্পন্ন হয়েছে।');
     }
  function switchAuthTab(tab) {
- document.getElementById('authMobileFields').style.display = tab === 'mobile' ? 'block' : 'none';
- document.getElementById('authEmailFields').style.display = tab === 'email' ? 'block' : 'none';
+ const mob = tab === 'mobile';
+ document.getElementById('authMobileFields').style.display = mob ? 'block' : 'none';
+ document.getElementById('authEmailFields').style.display = mob ? 'none' : 'block';
+ const tMob = document.getElementById('tabMobileAuth');
+ const tEm = document.getElementById('tabEmailAuth');
+ if (tMob && tEm) {
+ tMob.style.background = mob ? '#0B2B24' : '#F8FAFC';
+ tMob.style.color = mob ? '#fff' : '#0F172A';
+ tMob.style.borderColor = mob ? '#0B2B24' : '#CBD5E1';
+ tEm.style.background = !mob ? '#0B2B24' : '#F8FAFC';
+ tEm.style.color = !mob ? '#fff' : '#0F172A';
+ tEm.style.borderColor = !mob ? '#0B2B24' : '#CBD5E1';
+      }
     }
  async function submitCustomerAuth(mode) {
  let payload = { provider: mode };
@@ -7719,18 +7985,26 @@
  payload.name = document.getElementById('authCustName').value.trim();
  payload.phone = document.getElementById('authCustPhone').value.trim();
  payload.address = document.getElementById('authCustAddress').value.trim();
- if (!payload.name || !payload.phone) { alert('নাম ও মোবাইল নম্বর দিন'); return; }
+ if (!payload.name || !payload.phone) { showAuthModalMsg('⚠️ নাম ও মোবাইল নম্বর দিন।', true); return; }
       } else {
  payload.email = document.getElementById('authCustEmail').value.trim();
  payload.password = document.getElementById('authCustPass').value;
- if (!payload.email) { alert('ইমেইল দিন'); return; }
+ if (!payload.email || !payload.password) { showAuthModalMsg('⚠️ ইমেইল ও পাসওয়ার্ড দিন।', true); return; }
       }
- const res = await fetch(endpoint, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+ try {
+ const res = await fetch(API_BASE + endpoint, { method: 'POST', headers: {'Content-Type':'application/json'}, credentials: 'include', body: JSON.stringify(payload) });
  const data = await res.json();
  if (data.success && data.user) {
  localStorage.setItem('cust_user', JSON.stringify(data.user));
- document.getElementById('customerAuthModal').style.display = 'none';
- alert('স্বাগতম, ' + data.user.name + '! লগইন সফল হয়েছে।');
+ const label = document.getElementById('headerSignInText');
+ if (label) label.textContent = data.user.name || 'Account';
+ showAuthModalMsg('✅ স্বাগতম, ' + data.user.name + '! লগইন সফল হয়েছে।', false);
+ setTimeout(() => { closeCustomerAuthModal(); }, 600);
+        } else {
+ showAuthModalMsg('❌ ' + (data.message || 'লগইন করা যায়নি'), true);
+        }
+      } catch (e) {
+ showAuthModalMsg('❌ সার্ভারে সংযোগ করা যায়নি।', true);
       }
     }
   </script>
@@ -7764,7 +8038,7 @@ document.addEventListener('DOMContentLoaded', function() {
 (function() {
  document.addEventListener('DOMContentLoaded', async function() {
  try {
- var res = await fetch('/api/products');
+ var res = await fetch(API_BASE + '/api/products');
  var data = await res.json();
  var serverProds = Array.isArray(data) ? data : (data.products || []);
  if (serverProds.length && typeof productsData !== 'undefined' && Array.isArray(productsData)) {
@@ -7776,15 +8050,21 @@ document.addEventListener('DOMContentLoaded', function() {
  if (Array.isArray(sp.images)) existing.images = sp.images;
  else if (sp.image && (!existing.images || !existing.images.length)) existing.images = [sp.image];
           } else {
+ var prPrice = Number(sp.price || 0);
  productsData.unshift({
  id: sp.id,
- sku: sp.sku,
+ sku: sp.sku || sp.id,
  title: sp.title || sp.name,
- category: sp.category || 'honey',
- price: Number(sp.price || 0),
- oldPrice: Number(sp.oldPrice || sp.price || 0),
+ subtitle: sp.subtitle || sp.origin || '১০০% খাঁটি প্রাকৃতিক পণ্য',
+ category: sp.category || sp.cat || 'honey',
+ price: prPrice,
+ originalPrice: Number(sp.originalPrice || sp.oldPrice || Math.round(prPrice * 1.15)),
  stock: Number(sp.stock || 0),
- images: Array.isArray(sp.images) && sp.images.length ? sp.images : (sp.image ? [sp.image] : ['https://via.placeholder.com/300'])
+ rating: sp.rating || '★★★★★',
+ reviewCount: Number(sp.reviewCount || 0),
+ variants: Array.isArray(sp.variants) && sp.variants.length ? sp.variants : [`স্ট্যান্ডার্ড (৳${prPrice})`],
+ description: sp.description || '১০০% খাঁটি ও প্রাকৃতিক মানের নিশ্চয়তা।',
+ images: Array.isArray(sp.images) && sp.images.length ? sp.images : (sp.image ? [sp.image] : ['images/honey.jpg'])
             });
           }
         });
@@ -7812,7 +8092,7 @@ document.addEventListener('DOMContentLoaded', function() {
     (function () {
       window.addEventListener('DOMContentLoaded', async function () {
         try {
-          const res = await fetch('/api/storefront/config');
+          const res = await fetch(API_BASE + '/api/storefront/config');
           const data = await res.json();
           if (data && data.success && data.config) {
             const c = data.config;
@@ -7856,6 +8136,26 @@ document.addEventListener('DOMContentLoaded', function() {
             if (c.footerCopy) {
               const fb = document.querySelector('.footer-bottom');
               if (fb) fb.textContent = c.footerCopy;
+            }
+            if (c.storeSettings || data.storeSettings) {
+              const ss = c.storeSettings || data.storeSettings;
+              STORE_SETTINGS = { ...STORE_SETTINGS, ...ss };
+              const inFee = Number(STORE_SETTINGS.insideDhakaCharge ?? 70).toLocaleString('bn-BD');
+              const subFee = Number(STORE_SETTINGS.suburbanCharge ?? 120).toLocaleString('bn-BD');
+              const outFee = Number(STORE_SETTINGS.outsideDhakaCharge ?? 170).toLocaleString('bn-BD');
+              const areaSel = document.getElementById('custDeliveryArea');
+              if (areaSel && areaSel.options.length >= 3) {
+                areaSel.options[0].text = `ঢাকার ভেতরে (৳${inFee})`;
+                areaSel.options[1].text = `ঢাকার সাব-এরিয়া — সাভার/গাজীপুর/নারায়ণগঞ্জ (৳${subFee})`;
+                areaSel.options[2].text = `ঢাকার বাইরে সমগ্র বাংলাদেশ (৳${outFee})`;
+              }
+              const lIn = document.getElementById('drawerZoneLabelInside');
+              const lSub = document.getElementById('drawerZoneLabelSuburb');
+              const lOut = document.getElementById('drawerZoneLabelOutside');
+              if (lIn) lIn.textContent = `ঢাকার ভেতরে (৳${inFee})`;
+              if (lSub) lSub.textContent = `ঢাকার সাব-এরিয়া (সাভার/গাজীপুর) (৳${subFee})`;
+              if (lOut) lOut.textContent = `ঢাকার বাইরে সমগ্র বাংলাদেশ (৳${outFee})`;
+              if (typeof recalculateCart === 'function') recalculateCart();
             }
             if (c.announcementText) {
               let bar = document.getElementById('topAnnouncementBar');

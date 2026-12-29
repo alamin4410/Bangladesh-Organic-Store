@@ -20,7 +20,7 @@ async function runWorkerTests() {
     console.log('  ✓ OPTIONS preflight passed');
   }
 
-  // 2. /api/orders POST when BACKEND_ORIGIN is not configured
+  // 2. /api/orders POST when BACKEND_ORIGIN is not configured (uses built-in API)
   {
     const req = new Request('https://bangladesh.organic-store.workers.dev/api/orders', {
       method: 'POST',
@@ -28,10 +28,10 @@ async function runWorkerTests() {
       body: JSON.stringify({ items: [] })
     });
     const res = await worker.fetch(req, {});
-    assert.strictEqual(res.status, 503, 'Missing BACKEND_ORIGIN should return 503');
+    assert.strictEqual(res.status, 400, 'Empty items on built-in /api/orders should return 400');
     const json = await res.json();
-    assert.strictEqual(json.code, 'BACKEND_ORIGIN_NOT_CONFIGURED');
-    console.log('  ✓ POST /api/orders without BACKEND_ORIGIN returns 503 JSON safely');
+    assert.strictEqual(json.success, false);
+    console.log('  ✓ POST /api/orders without BACKEND_ORIGIN handled by built-in API (400 on empty cart)');
   }
 
   // 3. /api without trailing slash
@@ -42,8 +42,8 @@ async function runWorkerTests() {
       body: JSON.stringify({})
     });
     const res = await worker.fetch(req, {});
-    assert.strictEqual(res.status, 503, '/api should be caught by API bridge');
-    console.log('  ✓ /api without trailing slash handled by API bridge');
+    assert.strictEqual(res.status, 404, '/api should be caught by API router');
+    console.log('  ✓ /api without trailing slash handled by API router');
   }
 
   // 4. /health endpoint
@@ -52,8 +52,10 @@ async function runWorkerTests() {
       method: 'GET'
     });
     const res = await worker.fetch(req, {});
-    assert.strictEqual(res.status, 503, 'Health endpoint routes to backend bridge');
-    console.log('  ✓ /health routes through API bridge');
+    assert.strictEqual(res.status, 200, 'Health endpoint returns 200 from built-in API');
+    const json = await res.json();
+    assert.strictEqual(json.status, 'ok');
+    console.log('  ✓ /health returns 200 ok');
   }
 
   // 5. Proxying with mock backend
@@ -130,8 +132,8 @@ async function runWorkerTests() {
     });
     const res = await worker.fetch(req, { ASSETS: mockAssets });
     assert.strictEqual(res.status, 200);
-    assert.strictEqual(assetPathRequested, '/admin.html', '/admin should map to /admin.html');
-    console.log('  ✓ GET /admin correctly rewritten to /admin.html');
+    assert.strictEqual(assetPathRequested, '/admin', 'worker passes request through to ASSETS.fetch');
+    console.log('  ✓ GET /admin passes cleanly to ASSETS.fetch');
   }
 
   console.log('✅ All Cloudflare Worker bridge tests passed successfully!');

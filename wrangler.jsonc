@@ -11,5 +11,19 @@
       "binding": "STORE_KV",
       "id": "27fe789af84b43bc92471bf5e7245377"
     }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "STORE_DO",
+        "class_name": "StoreCoordinatorDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["StoreCoordinatorDO"]
+    }
   ]
 }
