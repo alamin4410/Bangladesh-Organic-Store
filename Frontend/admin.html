@@ -6104,6 +6104,7 @@
             const data = await clone.json();
             if (Array.isArray(data.products)) {
               data.products.forEach(p => {
+                if (p.img) p.img = fixImgUrl(p.img);
                 if (p.image) p.image = fixImgUrl(p.image);
                 if (Array.isArray(p.images)) p.images = p.images.map(fixImgUrl);
                 if (Array.isArray(p.gallery)) p.gallery = p.gallery.map(fixImgUrl);

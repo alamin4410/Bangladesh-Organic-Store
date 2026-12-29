@@ -1472,7 +1472,14 @@ async function ensureStoreHydrated(env) {
           Object.assign(store.settings, savedSettings);
         }
         if (Array.isArray(savedProducts) && savedProducts.length > 0) {
-          store.products = savedProducts;
+          const cleanAssetUrl = (u) => typeof u === 'string' ? u.replace(/^https?:\/\/bangladesh\.organic-store\.workers\.dev\//i, '') : u;
+          store.products = savedProducts.map(p => ({
+            ...p,
+            img: cleanAssetUrl(p.img),
+            image: cleanAssetUrl(p.image),
+            images: Array.isArray(p.images) ? p.images.map(cleanAssetUrl) : p.images,
+            gallery: Array.isArray(p.gallery) ? p.gallery.map(cleanAssetUrl) : p.gallery
+          }));
         }
         if (Array.isArray(savedCustomers)) {
           store.customers = savedCustomers;
