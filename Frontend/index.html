@@ -5,15 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bangladesh Organic Store | 100% Pure &amp; Organic Products</title>
   
-  <!-- গুগল ফন্ট: Hind Siliguri (ইংরেজি ও বাংলা উভয়ের জন্য) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/Bornomala-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/UbuntuSans.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    (function(){
+      var b = (window.location.protocol === 'file:') ? 'http://localhost:8787' : '';
+      try {
+        window.__PREFETCH_PRODUCTS__ = fetch(b + '/api/products');
+        window.__PREFETCH_CONFIG__ = fetch(b + '/api/storefront/config');
+        window.__PREFETCH_ME__ = fetch(b + '/api/auth/me', { credentials: 'include' });
+      } catch (e) {}
+    })();
+  </script>
 
-  <!-- React 18 & ReactDOM (Ultra Smooth UI) -->
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="react_cart_checkout.js"></script>
+  <!-- React 18 & ReactDOM (Deferred for zero render-blocking on hard refresh) -->
+  <script defer crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script defer crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script defer src="react_cart_checkout.js"></script>
 
   <style>
     :root {
@@ -3221,7 +3229,7 @@
               </div>
               <div class="slide-visual-right">
                 <div class="slide-img-main">
-                  <img loading="lazy" decoding="async" src="images/honey.jpg" alt="খাঁটি মধু">
+                  <img loading="eager" fetchpriority="high" decoding="async" src="images/honey.jpg" alt="খাঁটি মধু">
                 </div>
                 <div class="slide-gift-badge-box">
                   <div class="badge-free-pill">ফ্রি</div>
@@ -3334,7 +3342,7 @@
 
         <!-- ডানপাশের ব্যানার -->
         <div class="hero-right-banner" onclick="openProductDetails('honey')">
-          <img loading="lazy" decoding="async" class="bg-photo" src="images/honey_nuts_combo.jpg" alt="ডেলিভারি ম্যান ও গ্রাহক">
+          <img loading="eager" fetchpriority="high" decoding="async" class="bg-photo" src="images/honey_nuts_combo.jpg" alt="ডেলিভারি ম্যান ও গ্রাহক">
           <div class="hero-right-overlay"></div>
           <div class="hero-right-content">
             <div class="right-badge-pill">মধু স্পেশাল কম্বোপ্যাক</div>
@@ -5726,14 +5734,46 @@
 
  async function hydrateCatalogFromBackend() {
  try {
- const res = await fetch(API_BASE + '/api/products');
+ try {
+   const cachedRaw = localStorage.getItem('organic_store_catalog_cache');
+   if (cachedRaw) {
+     const cachedProds = JSON.parse(cachedRaw);
+     if (Array.isArray(cachedProds) && cachedProds.length > 0) {
+       productsData.splice(0, productsData.length, ...cachedProds);
+       renderAllProductSections();
+     }
+   }
+ } catch (_) {}
+ const res = await (window.__PREFETCH_PRODUCTS__ || fetch(API_BASE + '/api/products'));
+ window.__PREFETCH_PRODUCTS__ = null;
  const contentType = res.headers.get('content-type') || '';
  if (!res.ok || !contentType.includes('application/json')) return;
  const data = await res.json();
- if (data.success && Array.isArray(data.products) && data.products.length > 0) {
- productsData.splice(0, productsData.length, ...data.products);
- renderAllProductSections();
-        }
+ const serverProds = Array.isArray(data) ? data : (data.products || []);
+ if (serverProds.length > 0) {
+   const normalized = serverProds.map(sp => {
+     const prPrice = Number(sp.price || 0);
+     return {
+       ...sp,
+       id: sp.id,
+       sku: sp.sku || sp.id,
+       title: sp.title || sp.name,
+       subtitle: sp.subtitle || sp.origin || '১০০% খাঁটি প্রাকৃতিক পণ্য',
+       category: sp.category || sp.cat || 'honey',
+       price: prPrice,
+       originalPrice: Number(sp.originalPrice || sp.oldPrice || Math.round(prPrice * 1.15)),
+       stock: Number(sp.stock || 0),
+       rating: sp.rating || '★★★★★',
+       reviewCount: Number(sp.reviewCount || 0),
+       variants: Array.isArray(sp.variants) && sp.variants.length ? sp.variants : [`স্ট্যান্ডার্ড (৳${prPrice})`],
+       description: sp.description || '১০০% খাঁটি ও প্রাকৃতিক মানের নিশ্চয়তা।',
+       images: Array.isArray(sp.images) && sp.images.length ? sp.images : (sp.image ? [sp.image] : ['images/honey.jpg'])
+     };
+   });
+   productsData.splice(0, productsData.length, ...normalized);
+   try { localStorage.setItem('organic_store_catalog_cache', JSON.stringify(normalized)); } catch (_) {}
+   renderAllProductSections();
+ }
       } catch (e) {
         // Fallback silently to embedded catalog when running standalone/offline
       }
@@ -5741,7 +5781,8 @@
 
  async function syncHeaderCustomerAuth() {
  try {
- const res = await fetch(API_BASE + '/api/auth/me', { credentials: 'include' });
+ const res = await (window.__PREFETCH_ME__ || fetch(API_BASE + '/api/auth/me', { credentials: 'include' }));
+ window.__PREFETCH_ME__ = null;
  const data = await res.json().catch(() => null);
  const link = document.getElementById('headerSignInLink');
  const label = document.getElementById('headerSignInText');
@@ -8036,41 +8077,31 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <script id="ssot-product-sync">
 (function() {
- document.addEventListener('DOMContentLoaded', async function() {
- try {
- var res = await fetch(API_BASE + '/api/products');
- var data = await res.json();
- var serverProds = Array.isArray(data) ? data : (data.products || []);
- if (serverProds.length && typeof productsData !== 'undefined' && Array.isArray(productsData)) {
- serverProds.forEach(function(sp) {
- var existing = productsData.find(function(lp) { return String(lp.id) === String(sp.id) || String(lp.sku) === String(sp.sku) || (sp.title && lp.title === sp.title) || (sp.name && lp.title === sp.name); });
- if (existing) {
- if (sp.stock !== undefined) existing.stock = Number(sp.stock);
- if (sp.price !== undefined) existing.price = Number(sp.price);
- if (Array.isArray(sp.images)) existing.images = sp.images;
- else if (sp.image && (!existing.images || !existing.images.length)) existing.images = [sp.image];
-          } else {
- var prPrice = Number(sp.price || 0);
- productsData.unshift({
- id: sp.id,
- sku: sp.sku || sp.id,
- title: sp.title || sp.name,
- subtitle: sp.subtitle || sp.origin || '১০০% খাঁটি প্রাকৃতিক পণ্য',
- category: sp.category || sp.cat || 'honey',
- price: prPrice,
- originalPrice: Number(sp.originalPrice || sp.oldPrice || Math.round(prPrice * 1.15)),
- stock: Number(sp.stock || 0),
- rating: sp.rating || '★★★★★',
- reviewCount: Number(sp.reviewCount || 0),
- variants: Array.isArray(sp.variants) && sp.variants.length ? sp.variants : [`স্ট্যান্ডার্ড (৳${prPrice})`],
- description: sp.description || '১০০% খাঁটি ও প্রাকৃতিক মানের নিশ্চয়তা।',
- images: Array.isArray(sp.images) && sp.images.length ? sp.images : (sp.image ? [sp.image] : ['images/honey.jpg'])
-            });
-          }
-        });
- if (typeof renderAllProductSections === 'function') renderAllProductSections();
-      }
-    } catch (e) {}
+  var warmed = new Set();
+  function warmImage(url) {
+    if (!url || warmed.has(url)) return;
+    warmed.add(url);
+    var img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+  }
+  document.addEventListener('pointerenter', function(e) {
+    var card = e.target && e.target.closest ? e.target.closest('[onclick*="openProductDetails("]') : null;
+    if (!card || typeof productsData === 'undefined') return;
+    var m = (card.getAttribute('onclick') || '').match(/openProductDetails\(['"]([^'"]+)['"]\)/);
+    if (!m) return;
+    var p = productsData.find(function(x) { return x.id === m[1] || x.sku === m[1]; });
+    if (p && Array.isArray(p.images)) p.images.forEach(warmImage);
+  }, true);
+  window.addEventListener('load', function() {
+    var runWarm = function() {
+      if (typeof productsData === 'undefined') return;
+      productsData.slice(0, 12).forEach(function(p) {
+        if (Array.isArray(p.images) && p.images[0]) warmImage(p.images[0]);
+      });
+    };
+    if (window.requestIdleCallback) requestIdleCallback(runWarm, { timeout: 1500 });
+    else setTimeout(runWarm, 400);
   });
 })();
 </script>
@@ -8092,7 +8123,8 @@ document.addEventListener('DOMContentLoaded', function() {
     (function () {
       window.addEventListener('DOMContentLoaded', async function () {
         try {
-          const res = await fetch(API_BASE + '/api/storefront/config');
+          const res = await (window.__PREFETCH_CONFIG__ || fetch(API_BASE + '/api/storefront/config'));
+          window.__PREFETCH_CONFIG__ = null;
           const data = await res.json();
           if (data && data.success && data.config) {
             const c = data.config;
