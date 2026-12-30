@@ -5,7 +5,7 @@ async function runWorkerTests() {
   console.log('Testing Cloudflare Worker API Bridge & Assets Routing...');
 
   // Import ES module worker.js dynamically
-  const workerModule = await import('../../worker.js');
+  const workerModule = await import('../worker.js');
   const worker = workerModule.default;
 
   // 1. OPTIONS preflight

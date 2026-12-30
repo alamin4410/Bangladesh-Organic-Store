@@ -1,9 +1,9 @@
 {
   "name": "bangladesh-organic-store",
-  "main": "worker.js",
+  "main": "apps/api/worker.js",
   "compatibility_date": "2026-11-19",
   "assets": {
-    "directory": "./Frontend",
+    "directory": "./apps/web",
     "binding": "ASSETS"
   },
   "kv_namespaces": [

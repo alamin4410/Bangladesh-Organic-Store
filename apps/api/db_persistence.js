@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const { cloneCatalog, findCatalogProduct } = require('./catalog_data');
 
-const DEFAULT_DB_FILE = path.join(__dirname, '..', 'Database', 'store_data.json');
+const DEFAULT_DB_FILE = path.join(__dirname, '..', '..', 'database', 'store_data.json');
 
 function buildDefaultState() {
   const products = cloneCatalog();

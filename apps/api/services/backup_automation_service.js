@@ -10,7 +10,7 @@ class BackupAutomationService {
   constructor(options = {}) {
     this.backupDir = options.backupDir || path.join(__dirname, '../backups');
     this.sourceCrmPath = options.sourceCrmPath || path.join(__dirname, '../agency_crm_leads.json');
-    this.sourceStoreDbPath = options.sourceStoreDbPath || path.join(__dirname, '../../Database/store_data.json');
+    this.sourceStoreDbPath = options.sourceStoreDbPath || path.join(__dirname, '../../../database/store_data.json');
     this.maxRetentionPerPrefix = options.maxRetentionPerPrefix || 30;
 
     if (!fs.existsSync(this.backupDir)) {

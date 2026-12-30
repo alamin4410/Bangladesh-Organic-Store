@@ -1,21 +1,35 @@
 # Bangladesh Organic Store
 
-Full-stack e-commerce storefront and enterprise admin dashboard running on **Cloudflare Workers**, **Workers KV (`STORE_KV`)**, and **Workers Static Assets**.
+Full-stack serverless e-commerce storefront, enterprise admin panel, and edge API running on **Cloudflare Workers**, **Cloudflare KV**, and **Durable Objects (`StoreCoordinatorDO`)**.
 
-## Project Structure
+## Live URLs
+- **Storefront:** https://bangladesh-organic-store.livebd.workers.dev/
+- **Admin Panel:** https://bangladesh-organic-store.livebd.workers.dev/admin
 
+## Repository Architecture
+```text
+Bangladesh-Organic-Store/
+├── .github/workflows/ci.yml      # Automated CI test pipeline
+├── apps/
+│   ├── web/                      # Storefront & Admin UI (HTML5, CSS3, Vanilla JS, self-hosted fonts)
+│   └── api/                      # Cloudflare Worker (worker.js) & modular Node/Express services
+├── database/                     # Prisma schema & store_data.json seed/state
+├── docs/                         # Client Manual PDF & handover checklists
+├── tests/                        # Root test runner (node tests/run_tests.js)
+├── scripts/                      # Operational & admin utility scripts
+├── .env.example                  # Environment variables template (no secrets)
+├── .gitignore                    # Secret, build, and local state exclusions
+└── wrangler.jsonc                # Cloudflare Workers deployment config
 ```
-.
-├── worker.js           # Cloudflare Worker API & router
-├── wrangler.jsonc      # Wrangler configuration & KV/Assets bindings
-├── Frontend/           # Storefront, Admin Panel, Customer Dashboard & assets
-├── Backend/            # Backend reference modules
-├── Admin/              # Admin reference modules
-└── Database/           # Database schema/seed references
-```
 
-## Deployment
-
+## Quick Start & Verification
 ```bash
+# Run full test suite
+node tests/run_tests.js
+
+# Local Cloudflare Workers dev server
+npx wrangler dev --port 8787
+
+# Deploy to Cloudflare Workers
 npx wrangler deploy
 ```

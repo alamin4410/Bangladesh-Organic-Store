@@ -1,18 +1,23 @@
 # Secrets & Environment
 .env
 .env.*
+!.env.example
+.dev.vars
 *.pem
 *.key
 
 # Cloudflare Wrangler local state
 .wrangler/
 
-# Dependencies & Logs
+# Dependencies & Build
 node_modules/
+dist/
+build/
+.next/
+
+# Logs & OS
 npm-debug.log*
 *.log
-
-# OS & Editor files
 .DS_Store
 Thumbs.db
 .vscode/

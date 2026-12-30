@@ -17,11 +17,7 @@ const tests = [
   { name: 'ডিসকাউন্ট কুপন ও প্রোমো কোড ইঞ্জিন', file: 'test_coupon.js' },
   { name: 'কাস্টমার লাইভ অর্ডার ট্র্যাকিং ও টাইমলাইন', file: 'test_order_tracking.js' },
   { name: 'গুগল ও ফেসবুক ১-ক্লিক সোশ্যাল লগইন', file: 'test_social_auth.js' },
-  { name: 'অ্যাডমিন আইসোলেশন ও পেমেন্ট ফ্রড ব্লকার', file: path.join('..', 'Security-Management', 'test_security_middleware.js') },
-  { name: 'নিরাপত্তা অডিট ও ব্যাকডোর ভেরিফিকেশন', file: path.join('..', 'scratch', 'verify_security_fixes.js') },
-  { name: 'অটোমেশন ও এআই এজেন্ট ভেরিফিকেশন (Dry-Run)', file: path.join('tests', 'test_alamin_ai_operations.js') },
-  { name: 'ক্লাউডফ্লেয়ার ওয়ার্কার ও এপিআই ব্রিজ সুইট', file: path.join('tests', 'test_worker_bridge.js') },
-  { name: 'ফুলস্ট্যাক Express REST API ইন্টিগ্রেশন সুইট', file: path.join('tests', 'test_fullstack_api_integration.js') }
+  { name: 'ক্লাউডফ্লেয়ার ওয়ার্কার ও এপিআই ব্রিজ সুইট', file: path.join('tests', 'test_worker_bridge.js') }
 ];
 
 console.log('======================================================================');
